@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2240" height="2290" viewBox="0 0 2240 2290" role="img" aria-labelledby="title desc">
+<title id="title">AI Photo Workspace 数据库 ER 图</title>
+<desc id="desc">根据仓库 ORM 模型与迁移绘制的七张业务表和十二条真实外键。用户归属关系在上方单独展开，核心区展示素材、编辑会话、图片墙、历史及任务关系。未连接实际数据库。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#2877d4" stroke-width="1.6"/></marker></defs>
+<style>
+:root{--background:#f5f5f5;--surface:#fff;--foreground:#27272a;--muted:#71717a;--accent:#2877d4;--border:#e4e4e7;--soft:#edf4fd}
+text{font-family:Inter,-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;fill:var(--foreground)}
+.mono{font-family:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+.muted{fill:var(--muted)} .blue{fill:var(--accent)}
+.edge{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+</style>
+<rect width="2240" height="2290" fill="var(--background)"/>
+
+<text x="64" y="76" font-size="40" class="" font-weight="700">数据库 ER 图</text>
+<text x="64" y="115" font-size="20" class="muted" >AI Photo Workspace  /  PostgreSQL  /  7 张业务表 · 12 条外键</text>
+<text x="2176" y="76" font-size="16" class="muted mono" text-anchor="end">SCHEMA · 2026-11-22</text>
+<text x="2176" y="110" font-size="16" class="muted" text-anchor="end">代码设计视图 · 非运行中数据库快照</text>
+<text x="64" y="173" font-size="22" class="" font-weight="650">01  用户归属</text>
+<text x="300" y="173" font-size="17" class="muted" >五张表直接持有 user_id；右侧为下方业务表的引用节点，不是新增表。</text>
+<rect x="64" y="205" width="700" height="438" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="64" y="205" width="700" height="78" rx="12" fill="var(--soft)"/>
+<rect x="65" y="265" width="698" height="18" fill="var(--soft)"/>
+<text x="86" y="235" font-size="23" class="mono" font-weight="650">users</text>
+<text x="86" y="263" font-size="16" class="muted" >用户账号 · 登录凭据与个人模型配置</text>
+<text x="82" y="307" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="155" y="307" font-size="16" class="mono" >id</text>
+<text x="744" y="307" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="82" y="337" font-size="12" class="blue mono" font-weight="700">UQ</text>
+<text x="155" y="337" font-size="16" class="mono" >username</text>
+<text x="744" y="337" font-size="15" class="muted mono" text-anchor="end">varchar(32)</text>
+<text x="155" y="367" font-size="16" class="mono" >password_hash</text>
+<text x="744" y="367" font-size="15" class="muted mono" text-anchor="end">varchar(128)</text>
+<text x="155" y="397" font-size="16" class="mono" >model_api_key_encrypted</text>
+<text x="744" y="397" font-size="15" class="muted mono" text-anchor="end">text ?</text>
+<text x="155" y="427" font-size="16" class="mono" >model_api_key_hint</text>
+<text x="744" y="427" font-size="15" class="muted mono" text-anchor="end">varchar(16) ?</text>
+<text x="155" y="457" font-size="16" class="mono" >planner_model</text>
+<text x="744" y="457" font-size="15" class="muted mono" text-anchor="end">varchar(128) ?</text>
+<text x="155" y="487" font-size="16" class="mono" >text_to_image_model</text>
+<text x="744" y="487" font-size="15" class="muted mono" text-anchor="end">varchar(128) ?</text>
+<text x="155" y="517" font-size="16" class="mono" >image_edit_model</text>
+<text x="744" y="517" font-size="15" class="muted mono" text-anchor="end">varchar(128) ?</text>
+<text x="155" y="547" font-size="16" class="mono" >created_at</text>
+<text x="744" y="547" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M84 570 H744" stroke="var(--border)"/>
+<text x="86" y="594" font-size="15" class="muted" >username 唯一；模型 Key 存密文，hint 仅用于尾号展示。</text>
+<text x="86" y="618" font-size="15" class="muted" >5 条 user_id 外键均非空，ON DELETE CASCADE。</text>
+<path d="M764 418 H900 M900 237 V573" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<path d="M900 237 H1100" class="edge"/>
+<rect x="960.08" y="214" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1000" y="227" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<rect x="1100" y="205" width="1076" height="64" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="1122" y="244" font-size="21" class="mono" font-weight="600">assets</text>
+<text x="1465" y="244" font-size="18" class="muted" >图片素材</text>
+<text x="2152" y="244" font-size="17" class="blue mono" text-anchor="end">user_id → users.id  ·  CASCADE</text>
+<path d="M900 321 H1100" class="edge"/>
+<rect x="960.08" y="298" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1000" y="311" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<rect x="1100" y="289" width="1076" height="64" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="1122" y="328" font-size="21" class="mono" font-weight="600">edit_sessions</text>
+<text x="1465" y="328" font-size="18" class="muted" >编辑会话</text>
+<text x="2152" y="328" font-size="17" class="blue mono" text-anchor="end">user_id → users.id  ·  CASCADE</text>
+<path d="M900 405 H1100" class="edge"/>
+<rect x="960.08" y="382" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1000" y="395" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<rect x="1100" y="373" width="1076" height="64" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="1122" y="412" font-size="21" class="mono" font-weight="600">edit_history</text>
+<text x="1465" y="412" font-size="18" class="muted" >编辑历史</text>
+<text x="2152" y="412" font-size="17" class="blue mono" text-anchor="end">user_id → users.id  ·  CASCADE</text>
+<path d="M900 489 H1100" class="edge"/>
+<rect x="960.08" y="466" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1000" y="479" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<rect x="1100" y="457" width="1076" height="64" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="1122" y="496" font-size="21" class="mono" font-weight="600">agent_runs</text>
+<text x="1465" y="496" font-size="18" class="muted" >Agent 轮次</text>
+<text x="2152" y="496" font-size="17" class="blue mono" text-anchor="end">user_id → users.id  ·  CASCADE</text>
+<path d="M900 573 H1100" class="edge"/>
+<rect x="960.08" y="550" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1000" y="563" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<rect x="1100" y="541" width="1076" height="64" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="1122" y="580" font-size="21" class="mono" font-weight="600">tool_runs</text>
+<text x="1465" y="580" font-size="18" class="muted" >工具任务</text>
+<text x="2152" y="580" font-size="17" class="blue mono" text-anchor="end">user_id → users.id  ·  CASCADE</text>
+<text x="64" y="719" font-size="22" class="" font-weight="650">02  编辑业务关系</text>
+<text x="365" y="719" font-size="17" class="muted" >箭头：被引用表 → 持有外键的表。1 → 0..N 表示一对多；线上注明外键字段与删除规则。</text>
+<rect x="64" y="810" width="600" height="498" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="64" y="810" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="65" y="870" width="598" height="18" fill="var(--soft)"/>
+<text x="86" y="840" font-size="23" class="mono" font-weight="650">assets</text>
+<text x="86" y="868" font-size="16" class="muted" >图片素材 · 数据库只保存元数据与对象键</text>
+<text x="82" y="912" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="155" y="912" font-size="16" class="mono" >id</text>
+<text x="644" y="912" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="82" y="942" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="155" y="942" font-size="16" class="mono" >user_id</text>
+<text x="644" y="942" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="155" y="972" font-size="16" class="mono" >kind</text>
+<text x="644" y="972" font-size="15" class="muted mono" text-anchor="end">varchar(16)</text>
+<text x="155" y="1002" font-size="16" class="mono" >source</text>
+<text x="644" y="1002" font-size="15" class="muted mono" text-anchor="end">varchar(16)</text>
+<text x="82" y="1032" font-size="12" class="blue mono" font-weight="700">UQ</text>
+<text x="155" y="1032" font-size="16" class="mono" >storage_key</text>
+<text x="644" y="1032" font-size="15" class="muted mono" text-anchor="end">varchar(255)</text>
+<text x="155" y="1062" font-size="16" class="mono" >image_format</text>
+<text x="644" y="1062" font-size="15" class="muted mono" text-anchor="end">varchar(8)</text>
+<text x="155" y="1092" font-size="16" class="mono" >width</text>
+<text x="644" y="1092" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="155" y="1122" font-size="16" class="mono" >height</text>
+<text x="644" y="1122" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="155" y="1152" font-size="16" class="mono" >size_bytes</text>
+<text x="644" y="1152" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="155" y="1182" font-size="16" class="mono" >has_alpha</text>
+<text x="644" y="1182" font-size="15" class="muted mono" text-anchor="end">bool</text>
+<text x="155" y="1212" font-size="16" class="mono" >created_at</text>
+<text x="644" y="1212" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M84 1235 H644" stroke="var(--border)"/>
+<text x="86" y="1259" font-size="15" class="muted" >storage_key 唯一 → S3 / MinIO 中的图片文件。</text>
+<text x="86" y="1283" font-size="15" class="muted" >kind / source 为 varchar(16) 枚举值。</text>
+<rect x="820" y="810" width="600" height="468" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="820" y="810" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="821" y="870" width="598" height="18" fill="var(--soft)"/>
+<text x="842" y="840" font-size="23" class="mono" font-weight="650">edit_sessions</text>
+<text x="842" y="868" font-size="16" class="muted" >编辑会话 · 当前画布与撤销游标</text>
+<text x="838" y="912" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="911" y="912" font-size="16" class="mono" >id</text>
+<text x="1400" y="912" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="838" y="942" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="911" y="942" font-size="16" class="mono" >user_id</text>
+<text x="1400" y="942" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="911" y="972" font-size="16" class="mono" >title</text>
+<text x="1400" y="972" font-size="15" class="muted mono" text-anchor="end">varchar(80)</text>
+<text x="838" y="1002" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="911" y="1002" font-size="16" class="mono" >original_asset_id</text>
+<text x="1400" y="1002" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="838" y="1032" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="911" y="1032" font-size="16" class="mono" >current_asset_id</text>
+<text x="1400" y="1032" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="911" y="1062" font-size="16" class="mono" >revision</text>
+<text x="1400" y="1062" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="911" y="1092" font-size="16" class="mono" >history_seq</text>
+<text x="1400" y="1092" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="911" y="1122" font-size="16" class="mono" >document</text>
+<text x="1400" y="1122" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="911" y="1152" font-size="16" class="mono" >updated_at</text>
+<text x="1400" y="1152" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<text x="911" y="1182" font-size="16" class="mono" >created_at</text>
+<text x="1400" y="1182" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M840 1205 H1400" stroke="var(--border)"/>
+<text x="842" y="1229" font-size="15" class="muted" >original_asset_id / current_asset_id → assets.id</text>
+<text x="842" y="1253" font-size="15" class="muted" >两条素材外键均 RESTRICT；document 为权威画布。</text>
+<rect x="1576" y="810" width="600" height="408" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="1576" y="810" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="1577" y="870" width="598" height="18" fill="var(--soft)"/>
+<text x="1598" y="840" font-size="23" class="mono" font-weight="650">edit_history</text>
+<text x="1598" y="868" font-size="16" class="muted" >编辑历史 · 线性撤销 / 重做记录</text>
+<text x="1594" y="912" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="1667" y="912" font-size="16" class="mono" >id</text>
+<text x="2156" y="912" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="1594" y="942" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="1667" y="942" font-size="16" class="mono" >user_id</text>
+<text x="2156" y="942" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="1594" y="972" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="1667" y="972" font-size="16" class="mono" >session_id</text>
+<text x="2156" y="972" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="1667" y="1002" font-size="16" class="mono" >seq</text>
+<text x="2156" y="1002" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="1667" y="1032" font-size="16" class="mono" >action</text>
+<text x="2156" y="1032" font-size="15" class="muted mono" text-anchor="end">varchar(48)</text>
+<text x="1667" y="1062" font-size="16" class="mono" >params</text>
+<text x="2156" y="1062" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="1667" y="1092" font-size="16" class="mono" >result</text>
+<text x="2156" y="1092" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="1667" y="1122" font-size="16" class="mono" >created_at</text>
+<text x="2156" y="1122" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M1596 1145 H2156" stroke="var(--border)"/>
+<text x="1598" y="1169" font-size="15" class="muted" >UQ (session_id, seq)；最多保留最近 20 条。</text>
+<text x="1598" y="1193" font-size="15" class="muted" >result 保存操作结果与恢复画布所需快照。</text>
+<rect x="64" y="1470" width="600" height="258" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="64" y="1470" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="65" y="1530" width="598" height="18" fill="var(--soft)"/>
+<text x="86" y="1500" font-size="23" class="mono" font-weight="650">session_assets</text>
+<text x="86" y="1528" font-size="16" class="muted" >会话图片墙 · 会话与素材的多对多关联表</text>
+<text x="82" y="1572" font-size="12" class="blue mono" font-weight="700">PK/FK</text>
+<text x="155" y="1572" font-size="16" class="mono" >session_id</text>
+<text x="644" y="1572" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="82" y="1602" font-size="12" class="blue mono" font-weight="700">PK/FK</text>
+<text x="155" y="1602" font-size="16" class="mono" >asset_id</text>
+<text x="644" y="1602" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="155" y="1632" font-size="16" class="mono" >position</text>
+<text x="644" y="1632" font-size="15" class="muted mono" text-anchor="end">int</text>
+<path d="M84 1655 H644" stroke="var(--border)"/>
+<text x="86" y="1679" font-size="15" class="muted" >复合主键 (session_id, asset_id)。</text>
+<text x="86" y="1703" font-size="15" class="muted" >两条外键均 CASCADE；position 控制展示顺序。</text>
+<rect x="820" y="1470" width="600" height="468" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="820" y="1470" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="821" y="1530" width="598" height="18" fill="var(--soft)"/>
+<text x="842" y="1500" font-size="23" class="mono" font-weight="650">agent_runs</text>
+<text x="842" y="1528" font-size="16" class="muted" >Agent 轮次 · 一次自然语言目标的规划与执行</text>
+<text x="838" y="1572" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="911" y="1572" font-size="16" class="mono" >id</text>
+<text x="1400" y="1572" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="838" y="1602" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="911" y="1602" font-size="16" class="mono" >user_id</text>
+<text x="1400" y="1602" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="838" y="1632" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="911" y="1632" font-size="16" class="mono" >session_id</text>
+<text x="1400" y="1632" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="911" y="1662" font-size="16" class="mono" >revision</text>
+<text x="1400" y="1662" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="911" y="1692" font-size="16" class="mono" >goal</text>
+<text x="1400" y="1692" font-size="15" class="muted mono" text-anchor="end">text</text>
+<text x="911" y="1722" font-size="16" class="mono" >reply</text>
+<text x="1400" y="1722" font-size="15" class="muted mono" text-anchor="end">text</text>
+<text x="911" y="1752" font-size="16" class="mono" >plan</text>
+<text x="1400" y="1752" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="911" y="1782" font-size="16" class="mono" >status</text>
+<text x="1400" y="1782" font-size="15" class="muted mono" text-anchor="end">varchar(16)</text>
+<text x="911" y="1812" font-size="16" class="mono" >error</text>
+<text x="1400" y="1812" font-size="15" class="muted mono" text-anchor="end">text ?</text>
+<text x="911" y="1842" font-size="16" class="mono" >created_at</text>
+<text x="1400" y="1842" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M840 1865 H1400" stroke="var(--border)"/>
+<text x="842" y="1889" font-size="15" class="muted" >plan 保存步骤、状态及 run_id 等执行断点。</text>
+<text x="842" y="1913" font-size="15" class="muted" >session_id → edit_sessions.id · CASCADE</text>
+<rect x="1576" y="1350" width="600" height="612" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<rect x="1576" y="1350" width="600" height="78" rx="12" fill="var(--soft)"/>
+<rect x="1577" y="1410" width="598" height="18" fill="var(--soft)"/>
+<text x="1598" y="1380" font-size="23" class="mono" font-weight="650">tool_runs</text>
+<text x="1598" y="1408" font-size="16" class="muted" >工具任务 · 一次工具调用的异步执行记录</text>
+<text x="1594" y="1452" font-size="12" class="blue mono" font-weight="700">PK</text>
+<text x="1667" y="1452" font-size="16" class="mono" >id</text>
+<text x="2156" y="1452" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="1594" y="1482" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="1667" y="1482" font-size="16" class="mono" >user_id</text>
+<text x="2156" y="1482" font-size="15" class="muted mono" text-anchor="end">uuid</text>
+<text x="1594" y="1512" font-size="12" class="blue mono" font-weight="700">FK</text>
+<text x="1667" y="1512" font-size="16" class="mono" >session_id</text>
+<text x="2156" y="1512" font-size="15" class="muted mono" text-anchor="end">uuid ?</text>
+<text x="1667" y="1542" font-size="16" class="mono" >tool</text>
+<text x="2156" y="1542" font-size="15" class="muted mono" text-anchor="end">varchar(48)</text>
+<text x="1667" y="1572" font-size="16" class="mono" >status</text>
+<text x="2156" y="1572" font-size="15" class="muted mono" text-anchor="end">varchar(16)</text>
+<text x="1667" y="1602" font-size="16" class="mono" >progress</text>
+<text x="2156" y="1602" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="1667" y="1632" font-size="16" class="mono" >stage</text>
+<text x="2156" y="1632" font-size="15" class="muted mono" text-anchor="end">varchar(64)</text>
+<text x="1667" y="1662" font-size="16" class="mono" >params</text>
+<text x="2156" y="1662" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="1667" y="1692" font-size="16" class="mono" >result</text>
+<text x="2156" y="1692" font-size="15" class="muted mono" text-anchor="end">jsonb</text>
+<text x="1667" y="1722" font-size="16" class="mono" >error</text>
+<text x="2156" y="1722" font-size="15" class="muted mono" text-anchor="end">text ?</text>
+<text x="1667" y="1752" font-size="16" class="mono" >retries</text>
+<text x="2156" y="1752" font-size="15" class="muted mono" text-anchor="end">int</text>
+<text x="1667" y="1782" font-size="16" class="mono" >started_at</text>
+<text x="2156" y="1782" font-size="15" class="muted mono" text-anchor="end">timestamptz ?</text>
+<text x="1667" y="1812" font-size="16" class="mono" >finished_at</text>
+<text x="2156" y="1812" font-size="15" class="muted mono" text-anchor="end">timestamptz ?</text>
+<text x="1667" y="1842" font-size="16" class="mono" >created_at</text>
+<text x="2156" y="1842" font-size="15" class="muted mono" text-anchor="end">timestamptz</text>
+<path d="M1596 1865 H2156" stroke="var(--border)"/>
+<text x="1598" y="1889" font-size="15" class="muted" >session_id → edit_sessions.id · CASCADE</text>
+<text x="1598" y="1913" font-size="15" class="muted" >session_id 可空：创作页可直接发起生成。</text>
+<text x="1598" y="1937" font-size="15" class="muted" >id 同时用作队列任务 ID，支持幂等执行。</text>
+<path d="M664 1044 H820" class="edge"/>
+<rect x="702.08" y="1009" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="742" y="1022" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<text x="742" y="1066" font-size="12" class="blue mono" text-anchor="middle">original_asset_id</text>
+<path d="M664 1144 H820" class="edge"/>
+<rect x="702.08" y="1109" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="742" y="1122" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<text x="742" y="1166" font-size="12" class="blue mono" text-anchor="middle">current_asset_id</text>
+<text x="742" y="1200" font-size="13" class="muted mono" text-anchor="middle">RESTRICT × 2</text>
+<path d="M1420 982 H1576" class="edge"/>
+<rect x="1458.08" y="943" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="1498" y="956" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<text x="1498" y="1006" font-size="13" class="blue mono" text-anchor="middle">session_id</text>
+<text x="1498" y="1026" font-size="12" class="muted mono" text-anchor="middle">CASCADE</text>
+<path d="M1100 1278 V1470" class="edge"/>
+<rect x="968.31" y="1381" width="263.38" height="22" rx="4" fill="var(--background)"/>
+<text x="1100" y="1394" font-size="14" class="blue" text-anchor="middle">1 → 0..N · session_id · CASCADE</text>
+<path d="M1420 1194 H1498 V1515 H1576" class="edge"/>
+<rect x="1446.11" y="1257" width="103.77999999999999" height="22" rx="4" fill="var(--background)"/>
+<text x="1498" y="1270" font-size="14" class="blue" text-anchor="middle">0..1 → 0..N</text>
+<text x="1498" y="1295" font-size="12" class="blue mono" text-anchor="middle">session_id ?</text>
+<text x="1498" y="1315" font-size="12" class="muted mono" text-anchor="middle">CASCADE</text>
+<path d="M250 1308 V1470" class="edge"/>
+<rect x="126.29" y="1387" width="247.42" height="22" rx="4" fill="var(--background)"/>
+<text x="250" y="1400" font-size="14" class="blue" text-anchor="middle">1 → 0..N · asset_id · CASCADE</text>
+<path d="M820 1254 H720 V1580 H664" class="edge"/>
+<rect x="702.08" y="1437" width="79.84" height="22" rx="4" fill="var(--background)"/>
+<text x="742" y="1450" font-size="14" class="blue" text-anchor="middle">1 → 0..N</text>
+<text x="742" y="1650" font-size="13" class="blue mono" text-anchor="middle">session_id</text>
+<text x="742" y="1672" font-size="12" class="muted mono" text-anchor="middle">CASCADE</text>
+<text x="64" y="1813" font-size="20" class="blue" font-weight="600">图片墙关系：edit_sessions ↔ assets = N:M</text>
+<text x="64" y="1846" font-size="17" class="muted" >通过 session_assets 拆成两个一对多关系。</text>
+<text x="64" y="1875" font-size="17" class="muted" >同一会话可保留原图、当前图与未采用候选。</text>
+<rect x="64" y="2040" width="2112" height="188" rx="12" fill="var(--surface)" stroke="var(--border)"/>
+<text x="88" y="2077" font-size="21" class="" font-weight="650">读图说明与设计边界</text>
+<text x="88" y="2113" font-size="17" class="" >PK 主键   FK 外键   UQ 唯一约束   ? 可空；无 ? 的字段均为 NOT NULL。除关联表外，每张表都有 UUID id 和 created_at。</text>
+<text x="88" y="2143" font-size="17" class="" >JSONB 存画布、快照、工具参数及执行计划；plan[].run_id 等属于逻辑引用，没有 agent_runs → tool_runs 的数据库外键。</text>
+<text x="88" y="2173" font-size="17" class="" >任务状态：queued / running / succeeded / failed / canceled，存为 varchar(16)；时间字段统一使用 timestamptz。</text>
+<text x="88" y="2203" font-size="17" class="" >CASCADE = 随父记录删除；RESTRICT = 存在引用时阻止删除。用户隔离还依赖服务层归属校验，非仅靠 user_id 外键。</text>
+<text x="64" y="2260" font-size="15" class="muted" >依据：backend/app/models/*.py + backend/migrations/versions/*.py（迁移至 4d2a7c91be05） · 不含 Alembic 内部版本表</text>
+</svg>

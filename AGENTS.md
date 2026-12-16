@@ -110,3 +110,13 @@ git diff --check
 3. 每个问题最多三条查询命令；不在查询中包含凭据或私有代码。
 
 纯业务逻辑、一般重构和代码审查不必查询。查询失败或限额时明确说明，不把推测当作最新文档结论。
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as local markdown files under `.scratch/<feature-slug>/`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
