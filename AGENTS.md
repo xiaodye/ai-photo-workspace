@@ -4,7 +4,7 @@
 
 ## 项目结构
 
-- `client/`：React、TypeScript、HeroUI、Vite、Konva 前端，使用。
+- `client/`：React、TypeScript、TanStack Start 1.0（+ Nitro）、HeroUI、Vite、Konva 前端，使用 pnpm；文件式路由位于 `client/src/routes/`。
 - `backend/`：FastAPI 后端，使用 uv；Python 版本要求以 `backend/pyproject.toml` 为准。
 - `backend/app/agent/`：计划生成、校验与编排。
 - `backend/app/tools/`：UI 与 Agent 共用的工具定义；新增工具应沿用现有注册机制。
@@ -12,7 +12,8 @@
 - `backend/app/providers/`：模型服务抽象，保留 mock 与真实服务的切换能力。
 - `backend/migrations/`：Alembic 数据库迁移。
 - `backend/tests/`：pytest 测试。
-- 根目录 `Dockerfile`、`docker-compose.yml`：多阶段构建及基础设施、部署服务。
+- `deploy/nginx/default.conf`：生产环境同源 Nginx 反向代理网关配置（对外监听 `7302`）。
+- 根目录 `Dockerfile`、`docker-compose.yml`：单文件多目标容器构建（`web` + `backend`）及基础设施、四服务部署编排。
 
 ## 本地运行
 
@@ -45,7 +46,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-前端默认 `http://localhost:7301`，API 默认 `http://localhost:7302`；开发代理转发 `/api`、`/events`。API 与 worker 是两个独立进程。
+前端默认 `http://127.0.0.1:7301`，API 默认 `http://localhost:7302`；开发环境通过 `nitro.devProxy` 转发 `/api/**`、`/events/**`。API 与 worker 是两个独立进程。
 
 ## 验证要求
 
@@ -84,8 +85,10 @@ git diff --check
 
 ## 目录与部署注意事项
 
-- 前端构建产物位于 `client/dist`，由后端在生产环境同源托管。
-- Docker 前端阶段使用 pnpm；产物复制到 `/app/client/dist`，后端工作目录为 `/app/backend`。
+- 前端生产构建产物位于 `client/.output`（Nitro 独立 Node 服务，可通过 `pnpm start` 启动），在容器中由 `web` 服务监听 `7301` 端口提供混合 SSR（公开页 `/`、`/auth` 启用 SSR，工作台 `_workbench` 路由组设为 `ssr: false`）。
+- 根目录 `Dockerfile` 采用单文件多目标构建：`web` 目标使用 Node 22 + pnpm 构建并将产物复制到 `/app/client/.output`（运行镜像不含开发依赖）；`backend` 目标工作目录为 `/app/backend`，不再托管前端静态文件。
+- 生产环境通过轻量 Nginx 同源网关（`gateway` 服务，`deploy/nginx/default.conf`）承接宿主机 `7302` 端口：将 `/api`、`/api/`（25 MB 上传上限）与 `/events`、`/events/`（关闭缓冲、660s 读取超时）转发至 `app:7302`，其余路径转发至 `web:7301`。
+- `client/src/routeTree.gen.ts` 为自动生成的路由类型树，纳入 Git 版本控制，并在 `.oxlintrc.json` / `.oxfmtrc.json` 中忽略。
 - `minio` 是 Compose 中的 S3 兼容存储服务名；具体镜像以 Compose 为准，不要因品牌名不同就更改服务地址。
 - 调整目录结构时同时检查 Dockerfile、`.dockerignore`、静态资源路径、脚本和 README。
 - `.venv` 默认包含绝对路径，不应提交或随意移动。目录改名后先排查入口脚本和 `VIRTUAL_ENV`；不要擅自删除、重建用户环境。

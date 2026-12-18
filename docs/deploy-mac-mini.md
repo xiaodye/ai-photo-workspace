@@ -24,7 +24,7 @@ Mac Mini 位于家庭宽带 NAT 之后，没有公网 IP，GitHub 的托管 runn
 
 ```text
 PR ──push──▶ GitHub 托管 runner
-             └─ ci.yml：后端 ruff、前端 lint + build（不接触你的机器）
+             └─ ci.yml：后端 ruff、前端 lint + build、Compose 配置校验（不接触你的机器）
 
 合并到 main ──▶ GitHub 托管 runner
              └─ deploy.yml
@@ -34,11 +34,11 @@ PR ──push──▶ GitHub 托管 runner
                         │  隧道
                         ▼
                     Mac Mini: ~/apps/ai-photo-workspace
-                        ├─ rsync 增量同步代码 + .git（排除 .env 等本地配置）
-                        ├─ docker compose --profile deploy up -d --build
+                        ├─ rsync 增量同步代码 + .git（排除 .env 等本地配置与 Nitro 产物）
+                        ├─ docker compose --profile deploy up -d --build（gateway / web / app / worker）
                         ├─ alembic upgrade head
-                        ├─ /api/health 健康检查
-                        └─ /editor/smoke SPA 深层路由验收
+                        ├─ /api/health 健康检查（经由 gateway:7302 → app:7302）
+                        └─ /、/auth、/editor/smoke SSR 与深层路由验收（经由 gateway:7302 → web:7301）
 ```
 
 流量方向是「从内到外」：runner 出站连 Cloudflare，cloudflared 把 SSH 流量送进家里的 Mac Mini，全程不需要公网端口。
@@ -74,8 +74,8 @@ cd ~/apps/ai-photo-workspace
 | 产出 | 说明 |
 | --- | --- |
 | `.env` | 从 `.env.example` 复制，随机生成 `JWT_SECRET` 与 `CREDENTIAL_ENCRYPTION_KEY`，权限设 `600` |
-| `docker-compose.override.yml` | 从模板生成：端口只绑 `127.0.0.1`、使用 `Dockerfile.local` |
-| `Dockerfile.local` | 从 `Dockerfile` 生成并替换 5 处为国内源（npm / uv 镜像 / apt / PyPI / uv 缓存）；**上游 Dockerfile 变动导致替换点找不到时会直接报错**，不会生成坏文件 |
+| `docker-compose.override.yml` | 从模板生成：`gateway` 绑 `127.0.0.1:7302` 并走国内 nginx 源、`web`/`app`/`worker` 使用多目标 `Dockerfile.local` |
+| `Dockerfile.local` | 从多目标 `Dockerfile` 生成并替换 6 处为国内源（npm / pnpm 缓存 / uv 镜像 / apt / PyPI / uv 缓存）；**上游 Dockerfile 变动导致替换点找不到时会直接报错**，不会生成坏文件 |
 | 自检 | 结尾跑 `docker compose config --quiet` |
 
 然后确认 `.env` 里这些值（`CREDENTIAL_ENCRYPTION_KEY` 已自动生成，不要改动）：
@@ -152,7 +152,8 @@ Include: Service Token → github-actions-deploy
 - 触发：`pull_request`、`workflow_dispatch`
 - 运行在 GitHub 托管 runner，只读仓库权限
 - 后端：`astral-sh/ruff-action` 检查 `backend/`
-- 前端：`pnpm install --frozen-lockfile` + `pnpm lint`（oxlint）+ `pnpm build`（`tsc -b && vite build`）
+- 前端：`pnpm install --frozen-lockfile` + `pnpm lint`（oxlint）+ `pnpm build`（`tsc -b && vite build`，产出 Nitro SSR 产物）
+- 编排：`docker compose --profile deploy config --quiet` 校验多服务配置
 
 > 当前未包含 `pytest`：后端测试需要 PostgreSQL / Redis / MinIO，需在 CI 里用 `services:` 起依赖，会显著拉长单次 PR 时长。
 
@@ -176,8 +177,8 @@ set -euo pipefail
 cd ~/apps/ai-photo-workspace
 docker compose --profile deploy up -d --build
 docker compose --profile deploy exec -T app alembic upgrade head
-# 健康检查（最多 60s）
-# SPA 深层路由验收：GET /editor/smoke 必须是 200
+# 健康检查（最多 60s）：GET localhost:7302/api/health
+# SSR 与深层路由验收：GET /、/auth、/editor/smoke 均必须返回 200
 ```
 
 ### 为什么由 CI 推送代码，而不是让 Mac Mini 自己 `git pull`
@@ -207,12 +208,46 @@ docker compose --profile deploy exec -T app alembic upgrade head
 
 ## 首次验证
 
-1. 先合并 SPA fallback 修复（`fix/spa-history-fallback`），否则第 4 步的 SPA 验收会**故意失败**
-2. 合并本分支
+1. 合并包含 TanStack Start + 同源网关架构的分支
+2. 若 Mac Mini 上已有旧版部署，先按下方「升级至 TanStack Start + 同源网关（一次性切换）」刷新本地两份覆盖文件并预拉 `nginx` 镜像
 3. Actions → **deploy** → **Run workflow** 手动触发一次
 4. 确认日志里出现「部署完成」以及 `{"api":"ok","database":"ok","storage":"ok"}`
 
 确认无误后，之后的合并即自动发布。
+
+## 升级至 TanStack Start + 同源网关（一次性切换）
+
+从旧版「FastAPI 单容器托管 `client/dist`」升级到新版「Nginx `gateway` + Nitro `web` + FastAPI `app` + `worker`」时，外层 Cloudflare Tunnel 指向（`localhost:7302`）与 `.env` 均无需改动；但由于 `docker-compose.override.yml` 和 `Dockerfile.local` 被 `rsync` 排除，首次上线前需在 Mac Mini 上执行一次切换（避免旧覆盖配置仍把 `app` 绑定到宿主机 `7302` 与新 `gateway` 冲突）：
+
+```bash
+# 1. 登录 Mac Mini 并进入部署目录
+ssh macmini
+cd ~/apps/ai-photo-workspace
+
+# 2. 预拉国内源 nginx 基础镜像（避免非 GUI SSH 会话触发 Docker Desktop 钥匙串报错）
+docker pull docker.1ms.run/library/nginx:1.27-alpine
+
+# 3. 备份旧的本地覆盖文件（不会改动 .env 与任何数据库/模型卷）
+cp docker-compose.override.yml docker-compose.override.yml.bak
+cp Dockerfile.local Dockerfile.local.bak
+
+# 4. 用新版模板与初始化脚本重新生成两份本地文件（.env 保留不动）
+rm -f docker-compose.override.yml Dockerfile.local
+./scripts/bootstrap-mac-mini.sh
+
+# 5. 校验合成后的配置无端口冲突，并停掉旧版占用 7302 的 app 容器后平滑重建四服务
+docker compose --env-file .env --profile deploy config --quiet
+docker compose --profile deploy up -d --build --remove-orphans
+docker compose --profile deploy exec -T app alembic upgrade head
+
+# 6. 端到端验收（全部走 127.0.0.1:7302 同源网关）
+curl -fsS http://127.0.0.1:7302/api/health; echo
+for r in "/" "/auth" "/editor/smoke"; do
+  echo "$r -> $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7302$r)"
+done
+```
+
+> 若切换过程中需要回退：恢复 `.bak` 备份文件并回退到升级前的 commit 重新 `up -d --build` 即可。
 
 ## 日常发布
 
@@ -233,9 +268,9 @@ docker compose --profile deploy exec -T app alembic upgrade head
 | `Permission denied (publickey)` | Secret 里的私钥不完整，或公钥没加到 Mac Mini | 重新复制完整私钥；`ssh-keygen -lf ~/.ssh/authorized_keys` 核对指纹 |
 | `Host key verification failed` | Mac Mini 重装或换了主机密钥 | 更新 workflow 里写死的 Ed25519 公钥 |
 | `403` / 登录页卡住 | Service Token 未加入 Access 策略，或 Action 选成了 `Allow` | 改为 `Service Auth` 策略 |
-| `/editor/smoke` 返回 404 | SPA fallback 未生效 | 先合并 `fix/spa-history-fallback` |
-| 构建超时 / `uv sync` 卡在 Downloading | 国内直连 pypi 源站极慢（实测约 15 KB/s，阿里云镜像约 9 MB/s） | 确认用的是 `Dockerfile.local`，且日志里出现「改写为国内源的 URL 行数」；只设 `UV_DEFAULT_INDEX` 没用，见下方说明 |
-| 健康检查失败 | 容器起不来 / 迁移失败 | 日志里有 `docker compose logs --tail=60 app` 输出 |
+| `/editor/smoke` 返回 404 或 502 | 网关未启动、`web` 容器异常或仍在使用旧版 `docker-compose.override.yml` | 检查 `docker compose --profile deploy logs --tail=60 gateway web`，并确认已按「升级至 TanStack Start + 同源网关」刷新本地覆盖文件 |
+| 构建超时 / `uv sync` 卡在 Downloading | 国内直连 pypi 源站极慢（实测约 15 KB/s，阿里云镜像约 9 MB/s） | 确认 `web`/`app`/`worker` 均指向 `Dockerfile.local`，且日志里出现「改写为国内源的 URL 行数」；只设 `UV_DEFAULT_INDEX` 没用，见下方说明 |
+| 健康检查失败 | 容器起不来 / 迁移失败 / 旧配置 `app:7302` 与 `gateway:7302` 端口冲突 | 日志里有 `docker compose logs --tail=60 gateway web app` 输出 |
 | 拆分图层 / 抠图报「执行失败，请重试」 | worker 拿不到 rembg 权重，尝试现场下载又被 DNS 拦掉（`release-assets.githubusercontent.com` 被解析到 `127.0.0.1`） | 见下方「预置抠图模型」；同时确认 `MATTING_PROVIDER=auto`，此时会降级为四角抠图而不是整条任务失败 |
 | worker 容器被 SIGKILL（exit 137） | 权重太大，超过 Docker VM 内存（`bria-rmbg` 峰值约 7.7 GB） | 改用 `MATTING_MODEL=isnet-general-use`，或把 Docker Desktop 内存调到 12 GB 以上 |
 
@@ -245,7 +280,7 @@ docker compose --profile deploy exec -T app alembic upgrade head
 ssh macmini
 cd ~/apps/ai-photo-workspace
 docker compose --profile deploy ps
-docker compose --profile deploy logs --tail=80 app
+docker compose --profile deploy logs --tail=80 gateway web app
 ```
 
 ### 预置模型权重
@@ -311,7 +346,8 @@ docker compose exec -T app /app/backend/.venv/bin/python \
 | --- | --- |
 | `.github/workflows/ci.yml` | PR 校验 |
 | `.github/workflows/deploy.yml` | 合并 main 后部署 |
-| `Dockerfile` / `Dockerfile.local` | 通用构建 / 换国内源的构建 |
+| `deploy/nginx/default.conf` | Nginx 同源反向代理网关配置（`/api`、`/events` SSE 与 Nitro SSR 分流） |
+| `Dockerfile` / `Dockerfile.local` | 多目标构建（`web` + `backend`）/ 换国内源的构建 |
 | `docker-compose.override.example.yml` | 服务器本地配置模板（复制成 `docker-compose.override.yml` 再改） |
 | `scripts/bootstrap-mac-mini.sh` | 一条命令生成上面三个本地配置文件 |
 | `docker-compose.yml` / `docker-compose.override.yml` | 基础编排 / 生产覆盖 |

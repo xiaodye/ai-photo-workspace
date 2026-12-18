@@ -85,8 +85,20 @@ fi
 if [ -f docker-compose.override.yml ] && [ "$FORCE" -eq 0 ]; then
   echo "[跳过] docker-compose.override.yml 已存在"
 else
-  cp docker-compose.override.example.yml docker-compose.override.yml
-  echo '[生成] docker-compose.override.yml'
+  python3 - "$MIRROR" <<'PY'
+import pathlib, sys
+
+mirror = sys.argv[1] == '1'
+lines = pathlib.Path('docker-compose.override.example.yml').read_text().splitlines(keepends=True)
+if not mirror:
+    lines = [
+        line for line in lines
+        if 'docker.1ms.run/library/nginx' not in line
+        and '国内服务器建议走国内镜像源拉取 nginx' not in line
+    ]
+pathlib.Path('docker-compose.override.yml').write_text(''.join(lines))
+print('[生成] docker-compose.override.yml' + ('（nginx 已换国内源）' if mirror else '（未换源）'))
+PY
 fi
 
 # --- 3. Dockerfile.local ---
@@ -103,7 +115,9 @@ NL = chr(10)
 if mirror:
     subs = [
         ("RUN npm install --global pnpm@11.23.0",
-         "RUN npm install --global pnpm@11.23.0 && pnpm config set registry https://registry.npmmirror.com"),
+         "RUN npm install --global --registry=https://registry.npmmirror.com pnpm@11.23.0 && pnpm config set registry https://registry.npmmirror.com"),
+        ("RUN pnpm install --frozen-lockfile",
+         "RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile"),
         ("COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv",
          "COPY --from=ghcr.1ms.run/astral-sh/uv:latest /uv /usr/local/bin/uv"),
         ("RUN apt-get update",

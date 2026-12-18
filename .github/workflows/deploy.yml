@@ -70,7 +70,9 @@ jobs:
             --exclude 'node_modules/' \
             --exclude '.venv/' \
             --exclude '__pycache__/' \
-            --exclude 'client/dist/' \
+            --exclude 'client/.output/' \
+            --exclude 'client/.nitro/' \
+            --exclude 'client/.tanstack/' \
             -e "ssh -o ProxyCommand='cloudflared access ssh --hostname %h' -o IdentitiesOnly=yes -o ConnectTimeout=30 -o ServerAliveInterval=15" \
             ./ "${SSH_USER}@${SSH_HOST}:${APP_DIR}/"
 
@@ -152,16 +154,19 @@ jobs:
           done
           if [ "$ok" != "1" ]; then
             echo "!! 健康检查失败，最近日志："
-            docker compose --profile deploy logs --tail=60 app || true
+            docker compose --profile deploy logs --tail=60 gateway web app || true
             exit 1
           fi
 
-          echo "==> SPA 深层路由验收"
-          code=$(curl -s -o /dev/null -w '%{http_code}' localhost:7302/editor/smoke)
-          if [ "$code" != "200" ]; then
-            echo "!! /editor/smoke 返回 $code，SPA fallback 未生效"
-            exit 1
-          fi
+          echo "==> SSR 页面与工作台深层路由验收"
+          for route in "/" "/auth" "/editor/smoke"; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "localhost:7302${route}")
+            if [ "$code" != "200" ]; then
+              echo "!! ${route} 返回 $code，网关或 Nitro SSR 验收失败"
+              docker compose --profile deploy logs --tail=60 gateway web || true
+              exit 1
+            fi
+          done
 
           echo "==> 部署完成"
           curl -fsS localhost:7302/api/health; echo
