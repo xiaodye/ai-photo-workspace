@@ -24,6 +24,9 @@ __pycache__/
 # Node
 node_modules/
 dist/
+.output/
+.nitro/
+.tanstack/
 *.tsbuildinfo
 
 # 运行时数据

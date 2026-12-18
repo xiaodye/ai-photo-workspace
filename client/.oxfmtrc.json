@@ -1,5 +1,6 @@
 {
   "singleQuote": true,
   "jsxSingleQuote": false,
-  "semi": false
+  "semi": false,
+  "ignorePatterns": ["src/routeTree.gen.ts", ".output/**", ".nitro/**", ".tanstack/**"]
 }

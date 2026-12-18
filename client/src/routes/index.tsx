@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import CapabilityShowcase from '@/components/landing/CapabilityShowcase'
 import DeliverySteps from '@/components/landing/DeliverySteps'
@@ -7,15 +7,22 @@ import LandingHeader from '@/components/landing/LandingHeader'
 import LandingHero from '@/components/landing/LandingHero'
 import StartBanner from '@/components/landing/StartBanner'
 import { useCurrentUser } from '@/hooks/useAuth'
+import { AUTH_ENTRY_LINK, WORKBENCH_ENTRY_LINK } from '@/lib/links'
 import { savePromptDraft, usePromptDraft } from '@/lib/promptDraft'
 
-export default function LandingPage() {
+export const Route = createFileRoute('/')({
+  component: LandingPage,
+})
+
+function LandingPage() {
   const navigate = useNavigate()
   const { user } = useCurrentUser()
   const savedDraft = usePromptDraft()
 
   // 未登录一律先去登录页，登录态直接进工作台
-  const entry = user ? { label: '进入工作台', to: '/create' } : { label: '免费开始', to: '/auth' }
+  const entry = user
+    ? { label: '进入工作台', link: WORKBENCH_ENTRY_LINK }
+    : { label: '免费开始', link: AUTH_ENTRY_LINK }
 
   /**
    * 保存当前需求草稿后跳转创作入口。
@@ -24,7 +31,7 @@ export default function LandingPage() {
    */
   const start = (prompt: string) => {
     savePromptDraft(prompt)
-    navigate(entry.to)
+    void navigate(entry.link)
   }
 
   return (
@@ -35,7 +42,7 @@ export default function LandingPage() {
         <LandingHero savedDraft={savedDraft} submitLabel={entry.label} onStart={start} />
         <CapabilityShowcase />
         <DeliverySteps />
-        <StartBanner label={entry.label} to={entry.to} />
+        <StartBanner label={entry.label} link={entry.link} />
       </main>
 
       <LandingFooter />
