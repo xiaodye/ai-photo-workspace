@@ -1,9 +1,21 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { authApi, type Credentials, type User } from '@/api/auth'
 import { ApiError } from '@/api/client'
 
-const ME_KEY = ['auth', 'me']
+const ME_KEY = ['auth', 'me'] as const
+
+/**
+ * 当前登录用户的共享查询配置，供认证 Hook 与路由前置守卫复用同一套缓存策略。
+ */
+export const currentUserQueryOptions = queryOptions({
+  queryKey: ME_KEY,
+  queryFn: () => authApi.me(),
+  retry: false,
+  staleTime: Infinity,
+  // 未登录是正常状态，不作为错误向上抛
+  throwOnError: false,
+})
 
 /**
  * 会话状态以服务端 Cookie 为准，前端不持有令牌，只缓存当前用户。
@@ -11,14 +23,7 @@ const ME_KEY = ['auth', 'me']
  * @returns
  */
 export function useCurrentUser() {
-  const { data, isPending } = useQuery({
-    queryKey: ME_KEY,
-    queryFn: () => authApi.me(),
-    retry: false,
-    staleTime: Infinity,
-    // 未登录是正常状态，不作为错误向上抛
-    throwOnError: false,
-  })
+  const { data, isPending } = useQuery(currentUserQueryOptions)
   return { user: data ?? null, isLoading: isPending }
 }
 
@@ -35,7 +40,7 @@ export function useAuthActions() {
    * @param user 认证成功后服务端返回的用户资料。
    * @returns
    */
-  const cacheUser = (user: User) => queryClient.setQueryData(ME_KEY, user)
+  const cacheUser = (user: User) => queryClient.setQueryData(currentUserQueryOptions.queryKey, user)
 
   const login = useMutation({
     mutationFn: (body: Credentials) => authApi.login(body),
