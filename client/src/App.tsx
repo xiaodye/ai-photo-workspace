@@ -1,21 +1,30 @@
 import { useNavigate as useStartNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useParams as useLegacyParams } from 'react-router-dom'
 
 import RequireAuth from '@/layouts/RequireAuth'
 import WorkbenchLayout from '@/layouts/WorkbenchLayout'
 import BatchPage from '@/pages/BatchPage'
 import CandidatesPage from '@/pages/CandidatesPage'
-import CreatePage from '@/pages/CreatePage'
-import EditorPage from '@/pages/EditorPage'
 import MarketingPage from '@/pages/MarketingPage'
 
-function HandOffToStart({ to }: { to: '/' | '/auth' }) {
+function HandOffToStart({ to }: { to: '/' | '/auth' | '/create' }) {
   const navigate = useStartNavigate()
 
   useEffect(() => {
     void navigate({ to, replace: true })
   }, [navigate, to])
+
+  return null
+}
+
+function HandOffEditorToStart() {
+  const { sessionId } = useLegacyParams()
+  const navigate = useStartNavigate()
+
+  useEffect(() => {
+    void navigate({ to: '/editor/{-$sessionId}', params: { sessionId }, replace: true })
+  }, [navigate, sessionId])
 
   return null
 }
@@ -26,12 +35,12 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HandOffToStart to="/" />} />
         <Route path="/auth" element={<HandOffToStart to="/auth" />} />
+        <Route path="/create" element={<HandOffToStart to="/create" />} />
+        <Route path="/editor" element={<HandOffEditorToStart />} />
+        <Route path="/editor/:sessionId" element={<HandOffEditorToStart />} />
 
         <Route element={<RequireAuth />}>
           <Route element={<WorkbenchLayout />}>
-            <Route path="/create" element={<CreatePage />} />
-            <Route path="/editor" element={<EditorPage />} />
-            <Route path="/editor/:sessionId" element={<EditorPage />} />
             <Route path="/marketing" element={<MarketingPage />} />
             <Route path="/marketing/:sessionId" element={<MarketingPage />} />
             <Route path="/batch" element={<BatchPage />} />

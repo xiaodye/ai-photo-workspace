@@ -1,5 +1,5 @@
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
 
 import AgentConversation from '@/components/editor/AgentConversation'
 import MessageComposer from '@/components/editor/MessageComposer'
@@ -87,8 +87,9 @@ function SessionList({ activeId }: { activeId: string }) {
     <ul className="border-line scrollbar-slim animate-fade-in max-h-52 shrink-0 space-y-0.5 overflow-y-auto border-b p-2">
       {sessions.map((session) => (
         <li key={session.id}>
-          <NavLink
-            to={`/editor/${session.id}`}
+          <Link
+            to="/editor/{-$sessionId}"
+            params={{ sessionId: session.id }}
             className={`rounded-chip block px-2.5 py-2 transition-colors duration-150 ${
               session.id === activeId
                 ? 'bg-brand-soft text-brand-strong'
@@ -99,7 +100,7 @@ function SessionList({ activeId }: { activeId: string }) {
             <span className="text-faint block text-[10px] tabular-nums">
               {formatDateTime(session.updated_at)}
             </span>
-          </NavLink>
+          </Link>
         </li>
       ))}
     </ul>

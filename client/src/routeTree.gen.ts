@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as WorkbenchRouteImport } from './routes/_workbench'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as WorkbenchCreateRouteImport } from './routes/_workbench/create'
+import { Route as WorkbenchEditorChar123SessionIdChar125RouteImport } from './routes/_workbench/editor.{-$sessionId}'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,39 +26,69 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkbenchRoute = WorkbenchRouteImport.update({
+  id: '/_workbench',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkbenchCreateRoute = WorkbenchCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => WorkbenchRoute,
+} as any)
+const WorkbenchEditorChar123SessionIdChar125Route =
+  WorkbenchEditorChar123SessionIdChar125RouteImport.update({
+    id: '/editor/{-$sessionId}',
+    path: '/editor/{-$sessionId}',
+    getParentRoute: () => WorkbenchRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
+  '/create': typeof WorkbenchCreateRoute
+  '/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
+  '/create': typeof WorkbenchCreateRoute
+  '/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/_workbench': typeof WorkbenchRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_workbench/create': typeof WorkbenchCreateRoute
+  '/_workbench/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/auth'
+  fullPaths: '/' | '/$' | '/auth' | '/create' | '/editor/{-$sessionId}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/auth'
-  id: '__root__' | '/' | '/$' | '/auth'
+  to: '/' | '/$' | '/auth' | '/create' | '/editor/{-$sessionId}'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/_workbench'
+    | '/auth'
+    | '/_workbench/create'
+    | '/_workbench/editor/{-$sessionId}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  WorkbenchRoute: typeof WorkbenchRouteWithChildren
   AuthRoute: typeof AuthRoute
 }
 
@@ -75,6 +108,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_workbench': {
+      id: '/_workbench'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof WorkbenchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -82,12 +122,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_workbench/create': {
+      id: '/_workbench/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof WorkbenchCreateRouteImport
+      parentRoute: typeof WorkbenchRoute
+    }
+    '/_workbench/editor/{-$sessionId}': {
+      id: '/_workbench/editor/{-$sessionId}'
+      path: '/editor/{-$sessionId}'
+      fullPath: '/editor/{-$sessionId}'
+      preLoaderRoute: typeof WorkbenchEditorChar123SessionIdChar125RouteImport
+      parentRoute: typeof WorkbenchRoute
+    }
   }
 }
+
+interface WorkbenchRouteChildren {
+  WorkbenchCreateRoute: typeof WorkbenchCreateRoute
+  WorkbenchEditorChar123SessionIdChar125Route: typeof WorkbenchEditorChar123SessionIdChar125Route
+}
+
+const WorkbenchRouteChildren: WorkbenchRouteChildren = {
+  WorkbenchCreateRoute: WorkbenchCreateRoute,
+  WorkbenchEditorChar123SessionIdChar125Route:
+    WorkbenchEditorChar123SessionIdChar125Route,
+}
+
+const WorkbenchRouteWithChildren = WorkbenchRoute._addFileChildren(
+  WorkbenchRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  WorkbenchRoute: WorkbenchRouteWithChildren,
   AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport

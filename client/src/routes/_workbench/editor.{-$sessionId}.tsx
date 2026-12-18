@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { useEffect, useMemo, type ReactNode } from 'react'
 
 import CanvasHint from '@/components/editor/CanvasHint'
 import CanvasStage from '@/components/editor/CanvasStage'
@@ -18,8 +18,12 @@ import { useEditorUi } from '@/stores/editorUi'
 // 与 index.css 的 slide-out 时长保持一致
 const PANEL_EXIT_MS = 200
 
-export default function EditorPage() {
-  const { sessionId = '' } = useParams()
+export const Route = createFileRoute('/_workbench/editor/{-$sessionId}')({
+  component: EditorPage,
+})
+
+function EditorPage() {
+  const { sessionId = '' } = Route.useParams()
 
   return (
     // 编辑器自成一屏：不让工具条或画布把外层 main 撑出滚动条，否则画布会被滚出视口
@@ -265,7 +269,7 @@ function Notice({
 }: {
   title: string
   hint: string
-  children?: React.ReactNode
+  children?: ReactNode
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
