@@ -149,7 +149,7 @@ jobs:
           echo "==> 健康检查"
           ok=0
           for i in $(seq 1 30); do
-            if curl -fsS localhost:7302/api/health >/dev/null 2>&1; then ok=1; break; fi
+            if curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/api/health >/dev/null 2>&1; then ok=1; break; fi
             sleep 2
           done
           if [ "$ok" != "1" ]; then
@@ -160,7 +160,12 @@ jobs:
 
           echo "==> SSR 页面与工作台深层路由验收"
           for route in "/" "/auth" "/editor/smoke"; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "localhost:7302${route}")
+            code="000"
+            for i in $(seq 1 15); do
+              code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:7302${route}" || true)
+              if [ "$code" = "200" ]; then break; fi
+              sleep 2
+            done
             if [ "$code" != "200" ]; then
               echo "!! ${route} 返回 $code，网关或 Nitro SSR 验收失败"
               docker compose --profile deploy logs --tail=60 gateway web || true
@@ -169,5 +174,5 @@ jobs:
           done
 
           echo "==> 部署完成"
-          curl -fsS localhost:7302/api/health; echo
+          curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/api/health; echo
           EOS

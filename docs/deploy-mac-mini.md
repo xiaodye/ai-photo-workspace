@@ -55,7 +55,7 @@ PR ──push──▶ GitHub 托管 runner
 
 - 部署目录 `~/apps/ai-photo-workspace`，其中包含三个**本地配置文件**（`rsync` 时被排除，不会被覆盖或删除）：
   - `.env`：生产环境变量（从 `.env.example` 复制后填真实值）
-  - `docker-compose.override.yml`：端口收敛、`S3_PUBLIC_ENDPOINT`、构建入口（从 `docker-compose.override.example.yml` 复制后改占位符）
+  - `docker-compose.override.yml`：端口收敛、国内源 `nginx` 镜像与多目标构建入口（从 `docker-compose.override.example.yml` 复制；`S3_PUBLIC_ENDPOINT` 在 `.env` 中配置）
   - `Dockerfile.local`：apt / PyPI / npm / uv 镜像换国内源
 
 > 国内网络下构建必须用 `Dockerfile.local`：官方 `Dockerfile` 里的 `deb.debian.org` 会超时或极慢，`uv sync` 直连 pypi 源站实测只有 ~15 KB/s（阿里云镜像 ~9 MB/s），一个 250 MB 的依赖集要跑几个小时。
@@ -202,41 +202,45 @@ docker compose --profile deploy exec -T app alembic upgrade head
 | 排除项 | 原因 |
 | --- | --- |
 | `.env` / `.env.local` | 生产环境变量，不入库 |
-| `docker-compose.override.yml` | 端口收敛、`S3_PUBLIC_ENDPOINT`、构建入口 |
+| `docker-compose.override.yml` | 端口收敛、国内源 `nginx` 镜像、多目标构建入口 |
 | `Dockerfile.local` | 换国内源的构建文件 |
 | `.metadata_never_index` | 告诉 Spotlight 不要索引部署目录，避免每次部署后重新扫描 |
 
 ## 首次验证
 
-1. 合并包含 TanStack Start + 同源网关架构的分支
-2. 若 Mac Mini 上已有旧版部署，先按下方「升级至 TanStack Start + 同源网关（一次性切换）」刷新本地两份覆盖文件并预拉 `nginx` 镜像
-3. Actions → **deploy** → **Run workflow** 手动触发一次
+1. 合并包含 TanStack Start + 同源网关架构的分支到 `main`
+   - 若 Mac Mini 上已有旧版部署，此次自动触发的 `deploy.yml` 会先把新版代码、模板与脚本 `rsync` 过去，但随后的「构建并启动容器」步骤会因服务器上仍保留旧版 `docker-compose.override.yml` / `Dockerfile.local`（`rsync` 已排除，不会自动覆盖）而**预期失败一次**，属于正常现象
+2. 登录 Mac Mini，按下方「升级至 TanStack Start + 同源网关（一次性切换）」刷新本地两份覆盖文件、预拉 `nginx` 镜像并完成四服务切换与验收
+3. 回到 GitHub：Actions → **deploy** → **Run workflow** 手动重跑一次
 4. 确认日志里出现「部署完成」以及 `{"api":"ok","database":"ok","storage":"ok"}`
 
 确认无误后，之后的合并即自动发布。
 
 ## 升级至 TanStack Start + 同源网关（一次性切换）
 
-从旧版「FastAPI 单容器托管 `client/dist`」升级到新版「Nginx `gateway` + Nitro `web` + FastAPI `app` + `worker`」时，外层 Cloudflare Tunnel 指向（`localhost:7302`）与 `.env` 均无需改动；但由于 `docker-compose.override.yml` 和 `Dockerfile.local` 被 `rsync` 排除，首次上线前需在 Mac Mini 上执行一次切换（避免旧覆盖配置仍把 `app` 绑定到宿主机 `7302` 与新 `gateway` 冲突）：
+从旧版「FastAPI 单容器托管 `client/dist`」升级到新版「Nginx `gateway` + Nitro `web` + FastAPI `app` + `worker`」时，外层 Cloudflare Tunnel 指向（`localhost:7302`）与 `.env` 均无需改动；但由于 `docker-compose.override.yml` 和 `Dockerfile.local` 被 `rsync` 排除，在合并 `main`（新版模板与脚本通过 `rsync` 落盘到 Mac Mini）后，需在 Mac Mini 上执行一次切换（避免旧覆盖配置仍把 `app` 绑定到宿主机 `7302` 与新 `gateway` 冲突）：
 
 ```bash
 # 1. 登录 Mac Mini 并进入部署目录
 ssh macmini
 cd ~/apps/ai-photo-workspace
 
-# 2. 预拉国内源 nginx 基础镜像（避免非 GUI SSH 会话触发 Docker Desktop 钥匙串报错）
-docker pull docker.1ms.run/library/nginx:1.27-alpine
+# 2. 预拉国内源 nginx 基础镜像（使用不含 credsStore 的临时 DOCKER_CONFIG，避免非 GUI SSH 会话触发 Docker Desktop 钥匙串报错）
+TMP_DOCKER_CONFIG="$(mktemp -d)"
+DOCKER_CONFIG="$TMP_DOCKER_CONFIG" docker pull docker.1ms.run/library/nginx:1.27-alpine
+rm -rf "$TMP_DOCKER_CONFIG"
 
-# 3. 备份旧的本地覆盖文件（不会改动 .env 与任何数据库/模型卷）
-cp docker-compose.override.yml docker-compose.override.yml.bak
-cp Dockerfile.local Dockerfile.local.bak
+# 3. 将旧的本地覆盖文件备份到部署目录之外（避免下次 deploy.yml 的 rsync --delete 清理备份；不会改动 .env 与任何数据卷）
+mkdir -p ~/backup/ai-photo-workspace-pre-tanstack-start
+cp docker-compose.override.yml Dockerfile.local ~/backup/ai-photo-workspace-pre-tanstack-start/
 
-# 4. 用新版模板与初始化脚本重新生成两份本地文件（.env 保留不动）
+# 4. 用已同步的新版模板与初始化脚本重新生成两份本地文件（.env 保留不动）
 rm -f docker-compose.override.yml Dockerfile.local
 ./scripts/bootstrap-mac-mini.sh
 
-# 5. 校验合成后的配置无端口冲突，并停掉旧版占用 7302 的 app 容器后平滑重建四服务
+# 5. 校验合成配置无端口冲突，显式停掉旧版占用 7302 的 app 容器后重建四服务并执行迁移
 docker compose --env-file .env --profile deploy config --quiet
+docker compose --profile deploy stop app
 docker compose --profile deploy up -d --build --remove-orphans
 docker compose --profile deploy exec -T app alembic upgrade head
 
@@ -247,7 +251,7 @@ for r in "/" "/auth" "/editor/smoke"; do
 done
 ```
 
-> 若切换过程中需要回退：恢复 `.bak` 备份文件并回退到升级前的 commit 重新 `up -d --build` 即可。
+> 若切换过程中需要回退：从 `~/backup/ai-photo-workspace-pre-tanstack-start/` 拷回旧版 `docker-compose.override.yml` 与 `Dockerfile.local`，停掉 `gateway`/`web` 后切回升级前的 commit 重新 `up -d --build` 即可。
 
 ## 日常发布
 
@@ -270,7 +274,7 @@ done
 | `403` / 登录页卡住 | Service Token 未加入 Access 策略，或 Action 选成了 `Allow` | 改为 `Service Auth` 策略 |
 | `/editor/smoke` 返回 404 或 502 | 网关未启动、`web` 容器异常或仍在使用旧版 `docker-compose.override.yml` | 检查 `docker compose --profile deploy logs --tail=60 gateway web`，并确认已按「升级至 TanStack Start + 同源网关」刷新本地覆盖文件 |
 | 构建超时 / `uv sync` 卡在 Downloading | 国内直连 pypi 源站极慢（实测约 15 KB/s，阿里云镜像约 9 MB/s） | 确认 `web`/`app`/`worker` 均指向 `Dockerfile.local`，且日志里出现「改写为国内源的 URL 行数」；只设 `UV_DEFAULT_INDEX` 没用，见下方说明 |
-| 健康检查失败 | 容器起不来 / 迁移失败 / 旧配置 `app:7302` 与 `gateway:7302` 端口冲突 | 日志里有 `docker compose logs --tail=60 gateway web app` 输出 |
+| 健康检查失败 | 容器起不来 / 迁移失败 / 旧配置 `app:7302` 与 `gateway:7302` 端口冲突 | 日志里有 `docker compose --profile deploy logs --tail=60 gateway web app` 输出 |
 | 拆分图层 / 抠图报「执行失败，请重试」 | worker 拿不到 rembg 权重，尝试现场下载又被 DNS 拦掉（`release-assets.githubusercontent.com` 被解析到 `127.0.0.1`） | 见下方「预置抠图模型」；同时确认 `MATTING_PROVIDER=auto`，此时会降级为四角抠图而不是整条任务失败 |
 | worker 容器被 SIGKILL（exit 137） | 权重太大，超过 Docker VM 内存（`bria-rmbg` 峰值约 7.7 GB） | 改用 `MATTING_MODEL=isnet-general-use`，或把 Docker Desktop 内存调到 12 GB 以上 |
 

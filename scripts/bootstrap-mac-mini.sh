@@ -91,6 +91,8 @@ import pathlib, sys
 mirror = sys.argv[1] == '1'
 lines = pathlib.Path('docker-compose.override.example.yml').read_text().splitlines(keepends=True)
 if not mirror:
+    if not any('docker.1ms.run/library/nginx' in line for line in lines):
+        sys.exit('[错误] docker-compose.override.example.yml 中找不到 nginx 国内源配置，脚本需要同步更新')
     lines = [
         line for line in lines
         if 'docker.1ms.run/library/nginx' not in line

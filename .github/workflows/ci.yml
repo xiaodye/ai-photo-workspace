@@ -45,4 +45,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env && docker compose --profile deploy config --quiet
+      - run: |
+          cp .env.example .env
+          docker compose --profile deploy config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.override.example.yml --profile deploy config --quiet
