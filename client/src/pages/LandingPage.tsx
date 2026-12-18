@@ -7,7 +7,7 @@ import LandingHeader from '@/components/landing/LandingHeader'
 import LandingHero from '@/components/landing/LandingHero'
 import StartBanner from '@/components/landing/StartBanner'
 import { useCurrentUser } from '@/hooks/useAuth'
-import { readPromptDraft, savePromptDraft } from '@/lib/promptDraft'
+import { savePromptDraft } from '@/lib/promptDraft'
 
 export default function LandingPage() {
   const navigate = useNavigate()
@@ -31,11 +31,7 @@ export default function LandingPage() {
       <LandingHeader account={user?.username ?? null} />
 
       <main className="flex-1">
-        <LandingHero
-          initialPrompt={readPromptDraft()}
-          submitLabel={entry.label}
-          onStart={start}
-        />
+        <LandingHero submitLabel={entry.label} onStart={start} />
         <CapabilityShowcase />
         <DeliverySteps />
         <StartBanner label={entry.label} to={entry.to} />

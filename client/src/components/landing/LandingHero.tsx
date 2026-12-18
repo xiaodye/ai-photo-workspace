@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 
+import { usePromptDraft } from '@/lib/promptDraft'
+
 import PromptComposer from './PromptComposer'
 
 const SCENARIOS = [
@@ -28,15 +30,15 @@ const SCENARIOS = [
 const FACTS = ['无需设计经验', '支持 JPG / PNG / WebP', '1:1 / 4:5 / 9:16 一次导出']
 
 export default function LandingHero({
-  initialPrompt,
   submitLabel,
   onStart,
 }: {
-  initialPrompt: string
   submitLabel: string
   onStart: (prompt: string) => void
 }) {
-  const [prompt, setPrompt] = useState(initialPrompt)
+  const savedDraft = usePromptDraft()
+  const [draftEdit, setDraftEdit] = useState<string | null>(null)
+  const prompt = draftEdit ?? savedDraft
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   /**
@@ -45,7 +47,7 @@ export default function LandingHero({
    * @param text 预设场景对应的提示词。
    */
   const pick = (text: string) => {
-    setPrompt(text)
+    setDraftEdit(text)
     inputRef.current?.focus()
   }
 
@@ -90,7 +92,7 @@ export default function LandingHero({
         <div className="animate-rise mx-auto mt-9 max-w-3xl" style={{ animationDelay: '280ms' }}>
           <PromptComposer
             value={prompt}
-            onChange={setPrompt}
+            onChange={setDraftEdit}
             onSubmit={() => onStart(prompt)}
             onAttach={() => onStart(prompt)}
             submitLabel={submitLabel}
