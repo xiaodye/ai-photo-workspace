@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 const KEY = 'retouch:prompt-draft'
 
-const subscribe = () => () => {}
+const noopSubscribe = () => () => {}
 
 /**
  * 落地页写入并回填的需求草稿，只活在当前标签页。
@@ -40,5 +40,5 @@ export function readPromptDraft(): string {
  * @returns
  */
 export function usePromptDraft(): string {
-  return useSyncExternalStore(subscribe, readPromptDraft, () => '')
+  return useSyncExternalStore(noopSubscribe, readPromptDraft, () => '')
 }

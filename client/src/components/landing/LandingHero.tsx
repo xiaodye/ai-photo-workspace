@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react'
 
-import { usePromptDraft } from '@/lib/promptDraft'
-
 import PromptComposer from './PromptComposer'
 
 const SCENARIOS = [
@@ -30,13 +28,14 @@ const SCENARIOS = [
 const FACTS = ['无需设计经验', '支持 JPG / PNG / WebP', '1:1 / 4:5 / 9:16 一次导出']
 
 export default function LandingHero({
+  savedDraft,
   submitLabel,
   onStart,
 }: {
+  savedDraft: string
   submitLabel: string
   onStart: (prompt: string) => void
 }) {
-  const savedDraft = usePromptDraft()
   const [draftEdit, setDraftEdit] = useState<string | null>(null)
   const prompt = draftEdit ?? savedDraft
   const inputRef = useRef<HTMLTextAreaElement>(null)
