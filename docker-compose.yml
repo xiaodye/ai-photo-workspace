@@ -68,10 +68,6 @@ services:
       context: .
       target: web
     restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PORT: 7301
 
   app:
     profiles: ["deploy"]
