@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, useParams as useLegacyParams } from 'reac
 
 import RequireAuth from '@/layouts/RequireAuth'
 import WorkbenchLayout from '@/layouts/WorkbenchLayout'
+import { editorEntryLink } from '@/lib/links'
 import BatchPage from '@/pages/BatchPage'
 import CandidatesPage from '@/pages/CandidatesPage'
 import MarketingPage from '@/pages/MarketingPage'
@@ -23,7 +24,7 @@ function HandOffEditorToStart() {
   const navigate = useStartNavigate()
 
   useEffect(() => {
-    void navigate({ to: '/editor/{-$sessionId}', params: { sessionId }, replace: true })
+    void navigate({ ...editorEntryLink(sessionId), replace: true })
   }, [navigate, sessionId])
 
   return null

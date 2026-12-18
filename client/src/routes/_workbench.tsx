@@ -92,7 +92,7 @@ function WorkbenchLayout() {
                     title={item.label}
                     aria-label={item.label}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex h-11 w-11 items-center gap-3 rounded-[12px] px-3 text-sm transition-colors group-data-[nav-open=true]:w-full group-data-[account-open=true]:w-full ${
+                    className={`rounded-control flex h-11 w-11 items-center gap-3 px-3 text-sm transition-colors group-data-[nav-open=true]:w-full group-data-[account-open=true]:w-full ${
                       isActive
                         ? 'bg-brand-soft text-brand-strong font-medium'
                         : 'text-muted hover:bg-soft hover:text-ink'
@@ -118,7 +118,7 @@ function WorkbenchLayout() {
                 setNavOpen(!(navOpen || accountMenuOpen))
                 setAccountMenuOpen(false)
               }}
-              className="text-muted hover:bg-soft hover:text-ink flex h-11 w-11 shrink-0 items-center gap-3 rounded-[12px] px-3 text-sm transition-colors group-data-[nav-open=true]:w-full group-data-[account-open=true]:w-full"
+              className="text-muted hover:bg-soft hover:text-ink rounded-control flex h-11 w-11 shrink-0 items-center gap-3 px-3 text-sm transition-colors group-data-[nav-open=true]:w-full group-data-[account-open=true]:w-full"
             >
               {navOpen || accountMenuOpen ? (
                 <ChevronLeft size={20} strokeWidth={1.7} className="shrink-0" aria-hidden />

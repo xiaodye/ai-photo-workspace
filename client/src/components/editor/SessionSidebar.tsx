@@ -11,6 +11,7 @@ import { errorMessage } from '@/hooks/useAuth'
 import { useModelSettings } from '@/hooks/useModelSettings'
 import { useSessions } from '@/hooks/useSessions'
 import { formatDateTime } from '@/lib/format'
+import { editorEntryLink } from '@/lib/links'
 
 export default function SessionSidebar({ activeId }: { activeId: string }) {
   // 历史对话默认收起，尽量把纵向空间留给当前对话
@@ -88,8 +89,7 @@ function SessionList({ activeId }: { activeId: string }) {
       {sessions.map((session) => (
         <li key={session.id}>
           <Link
-            to="/editor/{-$sessionId}"
-            params={{ sessionId: session.id }}
+            {...editorEntryLink(session.id)}
             className={`rounded-chip block px-2.5 py-2 transition-colors duration-150 ${
               session.id === activeId
                 ? 'bg-brand-soft text-brand-strong'

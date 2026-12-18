@@ -9,7 +9,7 @@ import { errorMessage } from '@/hooks/useAuth'
 import { useModelSettings } from '@/hooks/useModelSettings'
 import { useGenerate } from '@/hooks/useRun'
 import { useCreateSession } from '@/hooks/useSessions'
-import { candidatesEntryLink } from '@/lib/links'
+import { candidatesEntryLink, editorEntryLink } from '@/lib/links'
 import { readPromptDraft, savePromptDraft } from '@/lib/promptDraft'
 
 export const Route = createFileRoute('/_workbench/create')({
@@ -33,8 +33,7 @@ function CreatePage() {
     createSession.mutate(
       { current_asset_id: assetId },
       {
-        onSuccess: (session) =>
-          void navigate({ to: '/editor/{-$sessionId}', params: { sessionId: session.id } }),
+        onSuccess: (session) => void navigate(editorEntryLink(session.id)),
       },
     )
 
@@ -87,9 +86,7 @@ function CreatePage() {
         ) : (
           <AssetLibrary
             groups={groups}
-            onOpenSession={(sessionId) =>
-              void navigate({ to: '/editor/{-$sessionId}', params: { sessionId } })
-            }
+            onOpenSession={(sessionId) => void navigate(editorEntryLink(sessionId))}
             onOpenAsset={openEditor}
           />
         )}
