@@ -23,8 +23,8 @@ import {
   ZoomOut,
   type LucideIcon,
 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 
 import type { SessionDetail } from '@/api/sessions'
 import Button from '@/components/ui/Button'
@@ -32,6 +32,7 @@ import { buttonClass } from '@/components/ui/buttonStyles'
 import type { SessionSelection } from '@/hooks/useSelection'
 import type { SessionTools } from '@/hooks/useSessions'
 import { wallOnly } from '@/lib/layers'
+import { marketingEntryLink } from '@/lib/links'
 import { ZOOM_STEP, useCanvasView } from '@/stores/canvasView'
 import { useEditorUi, type CropRatio } from '@/stores/editorUi'
 
@@ -360,7 +361,11 @@ export default function EditorToolbar({
           </Button>
         </div>
 
-        <Link to={`/marketing/${session.id}`} title="导出营销图和投放尺寸" className={buttonClass()}>
+        <Link
+          {...marketingEntryLink(session.id)}
+          title="导出营销图和投放尺寸"
+          className={buttonClass()}
+        >
           <ToolLabel icon={Upload}>导出</ToolLabel>
         </Link>
         <Button

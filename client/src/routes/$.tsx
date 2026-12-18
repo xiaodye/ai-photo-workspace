@@ -1,9 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 
-// 分片 03/04 完成工作台迁移前，临时兜底未迁移的工作台路径，确保现有功能零回归。
+// 分片 04 完成导出、批量与候选路由迁移前，临时兜底这三组尚未迁移的工作台路径。
 const LEGACY_WORKBENCH_PATTERN =
-  /^(?:create|editor(?:\/[^/]+)?|marketing(?:\/[^/]+)?|batch(?:\/[^/]+)?|candidates\/[^/]+)$/
+  /^(?:marketing(?:\/[^/]+)?|batch(?:\/[^/]+)?|candidates\/[^/]+)$/
 
 const LegacyApp = lazy(() => import('@/App'))
 

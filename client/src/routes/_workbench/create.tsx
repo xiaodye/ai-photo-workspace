@@ -1,17 +1,22 @@
-import { useNavigate } from 'react-router-dom'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import AssetLibrary from '@/components/AssetLibrary'
 import GenerateForm from '@/components/GenerateForm'
 import ImageDropzone from '@/components/ImageDropzone'
 import ModelKeyNotice from '@/components/ModelKeyNotice'
-import { errorMessage } from '@/hooks/useAuth'
 import { useAssetLibrary, useUploadAsset } from '@/hooks/useAssets'
+import { errorMessage } from '@/hooks/useAuth'
 import { useModelSettings } from '@/hooks/useModelSettings'
 import { useGenerate } from '@/hooks/useRun'
 import { useCreateSession } from '@/hooks/useSessions'
+import { candidatesEntryLink, editorEntryLink } from '@/lib/links'
 import { readPromptDraft, savePromptDraft } from '@/lib/promptDraft'
 
-export default function CreatePage() {
+export const Route = createFileRoute('/_workbench/create')({
+  component: CreatePage,
+})
+
+function CreatePage() {
   const navigate = useNavigate()
   const { data: groups = [], isPending } = useAssetLibrary()
   const upload = useUploadAsset()
@@ -27,7 +32,9 @@ export default function CreatePage() {
   const openEditor = (assetId: string) =>
     createSession.mutate(
       { current_asset_id: assetId },
-      { onSuccess: (session) => navigate(`/editor/${session.id}`) },
+      {
+        onSuccess: (session) => void navigate(editorEntryLink(session.id)),
+      },
     )
 
   return (
@@ -49,7 +56,7 @@ export default function CreatePage() {
              */
             onSuccess: (run) => {
               savePromptDraft('')
-              navigate(`/candidates/${run.id}`)
+              void navigate(candidatesEntryLink(run.id))
             },
           })
         }
@@ -79,7 +86,7 @@ export default function CreatePage() {
         ) : (
           <AssetLibrary
             groups={groups}
-            onOpenSession={(sessionId) => navigate(`/editor/${sessionId}`)}
+            onOpenSession={(sessionId) => void navigate(editorEntryLink(sessionId))}
             onOpenAsset={openEditor}
           />
         )}
