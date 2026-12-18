@@ -173,6 +173,19 @@ jobs:
             fi
           done
 
+          echo "==> 首屏 CSS 资源验收"
+          css_href=$(curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/ \
+            | python3 -c 'import re, sys; html = sys.stdin.read(); m = re.search(r"<link[^>]+rel=\"stylesheet\"[^>]+href=\"([^\"]+)\"|<link[^>]+href=\"([^\"]+)\"[^>]+rel=\"stylesheet\"", html); print((m.group(1) or m.group(2)) if m else "")')
+          if [ -z "$css_href" ]; then
+            echo "!! 首页 SSR HTML 未包含 stylesheet 链接"
+            exit 1
+          fi
+          css_code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:7302${css_href}" || true)
+          if [ "$css_code" != "200" ]; then
+            echo "!! 首屏样式表 ${css_href} 返回 ${css_code}"
+            exit 1
+          fi
+
           echo "==> 部署完成"
           curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/api/health; echo
           EOS
