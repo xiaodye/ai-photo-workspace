@@ -38,3 +38,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm build
+
+  compose:
+    name: Compose 配置校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          docker compose --profile deploy config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.override.example.yml --profile deploy config --quiet

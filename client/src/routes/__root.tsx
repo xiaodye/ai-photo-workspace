@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-router'
 import { lazy, Suspense, type ReactNode } from 'react'
 
-import appCss from '@/index.css?url'
+import '@/index.css'
 import type { RouterContext } from '@/router'
 
 const TanStackRouterDevtools = import.meta.env.DEV
@@ -26,7 +26,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { title: 'AI 营销素材工作台' },
     ],
     links: [
-      { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },

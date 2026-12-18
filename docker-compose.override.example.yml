@@ -14,19 +14,31 @@
 # ${S3_PUBLIC_ENDPOINT:-http://localhost:7313} 读取。换域名只改 .env 即可。
 
 services:
-  app:
-    build:
-      context: .
-      # 国内网络构建建议用 Dockerfile.local（apt / PyPI / npm 换国内源）。
-      # 海外服务器可以删掉这行，改用仓库自带的 Dockerfile。
-      dockerfile: Dockerfile.local
+  gateway:
+    # 国内服务器建议走国内镜像源拉取 nginx，海外服务器可删掉这行使用默认镜像
+    image: docker.1ms.run/library/nginx:1.27-alpine
     ports: !override
       # 只绑本机，由 Cloudflare Tunnel 或反向代理对外提供
       - "127.0.0.1:7302:7302"
 
+  web:
+    build:
+      context: .
+      target: web
+      # 国内网络构建建议用 Dockerfile.local（npm / pnpm / apt / PyPI / uv 换国内源）。
+      # 海外服务器可以删掉这行，改用仓库自带的 Dockerfile。
+      dockerfile: Dockerfile.local
+
+  app:
+    build:
+      context: .
+      target: backend
+      dockerfile: Dockerfile.local
+
   worker:
     build:
       context: .
+      target: backend
       dockerfile: Dockerfile.local
 
   # 数据库和缓存不对外暴露。

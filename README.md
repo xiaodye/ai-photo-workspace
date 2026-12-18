@@ -2,13 +2,14 @@
 
 # AI 营销素材工作台
 
-基于 FastAPI + LangGraph 与 React 19 + Konva 的全栈营销素材工作台。用户输入一句自然语言，Agent 自动分析需求、规划编辑步骤，然后逐步调用工具执行——抠图、调色、区域编辑、图层拆分全部自动完成。前端提供支持缩放平移、图层文档、撤销重做的专业画布编辑器，所有长任务通过 ARQ 队列异步执行，Redis Pub/Sub + SSE 实时推送进度。
+基于 FastAPI + LangGraph 与 React 19 + TanStack Start 1.0 + Konva 的全栈营销素材工作台。用户输入一句自然语言，Agent 自动分析需求、规划编辑步骤，然后逐步调用工具执行——抠图、调色、区域编辑、图层拆分全部自动完成。前端采用混合 SSR（公开落地页与认证页服务端渲染、工作台纯客户端渲染）与文件式强类型路由，提供支持缩放平移、图层文档、撤销重做的专业画布编辑器；所有长任务通过 ARQ 队列异步执行，Redis Pub/Sub + SSE 实时推送进度。
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
 [![HeroUI](https://img.shields.io/badge/HeroUI-000000?style=flat&logo=heroui&logoColor=white)](https://www.heroui.com)
 [![Konva](https://img.shields.io/badge/Konva-Canvas-F26101?style=flat&logo=konva&logoColor=white)](https://konvajs.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![TanStack Start](https://img.shields.io/badge/TanStack%20Start-1.0-00B4D8?style=flat)](https://tanstack.com/start)
 [![TanStack Query](https://img.shields.io/badge/TanStack%20Query-FF4154?style=flat&logo=reactquery&logoColor=white)](https://tanstack.com/query)
 [![Zustand](https://img.shields.io/badge/Zustand-1C1C1C?style=flat)](https://zustand.docs.pmnd.rs)
 [![pnpm](https://img.shields.io/badge/pnpm-F69220?style=flat&logo=pnpm&logoColor=white)](https://pnpm.io)
@@ -189,7 +190,7 @@ docker compose --profile deploy up -d --build
 docker compose --profile deploy exec app alembic upgrade head
 ```
 
-镜像采用多阶段构建，前端产物由后端同源托管，访问 `http://localhost:7302` 即可。首次部署及包含数据库结构变更的更新均需执行迁移。
+镜像采用单文件多目标构建，分别产出前端 Nitro SSR 服务（`web`）与后端 FastAPI / ARQ 服务（`app`、`worker`），并由轻量 Nginx 同源网关（`gateway`）统一承接 `7302` 端口（`/api/*` 与 `/events/*` 转发至后端，其余路径转发至前端 SSR），访问 `http://localhost:7302` 即可。首次部署及包含数据库结构变更的更新均需执行迁移。
 
 公网部署前请更换开发用密钥与数据库、对象存储凭据，配置 HTTPS，并将 `S3_PUBLIC_ENDPOINT` 设为浏览器可访问的对象存储地址；不要直接将开发配置中的基础设施端口暴露到公网。`.env` 必须包含 `CREDENTIAL_ENCRYPTION_KEY`（用户 Key 的加密主密钥，需备份），并保持 `ALLOW_PLATFORM_KEY_FALLBACK=false`；模型 Key 由各用户自行在界面中配置。
 
@@ -197,8 +198,8 @@ docker compose --profile deploy exec app alembic upgrade head
 
 合并到 `main` 后，GitHub Actions 会经 Cloudflare Tunnel 自动部署到家里的一台 Mac Mini：
 
-- `.github/workflows/ci.yml`：PR 上跑后端 ruff 检查与前端 lint / build
-- `.github/workflows/deploy.yml`：`main` 触发构建、启动容器、数据库迁移与健康检查
+- `.github/workflows/ci.yml`：PR 上跑后端 ruff 检查、前端 lint / build 与 Compose 配置校验
+- `.github/workflows/deploy.yml`：`main` 触发多目标构建、启动四服务容器（`gateway` / `web` / `app` / `worker`）、数据库迁移与健康/SSR 验收
 
 流水线使用 GitHub 托管 runner，而不是在部署机器上运行 self-hosted runner；合并进 `main` 的代码仍会进入部署流程，需要做好分支保护、代码审核和 Secrets 权限管理。此部署流程依赖仓库维护者的基础设施配置，克隆仓库后不会自动获得部署环境。完整的一次性配置与故障排查见 [部署到 Mac Mini](docs/deploy-mac-mini.md)。
 
@@ -225,31 +226,31 @@ backend/
 └── alembic.ini      数据库迁移工具配置
 
 client/
-├── public/             静态资源
+├── public/             静态资源与首屏主题预初始化脚本（theme-init.js）
 ├── src/
 │   ├── api/            后端接口调用和接口类型
-│   ├── pages/          路由对应的完整页面
-│   ├── layouts/        页面公共外壳、登录访问控制
+│   ├── routes/         TanStack Start 文件式路由（根外壳、公开 SSR 路由与 _workbench 纯客户端路由）
 │   ├── components/     UI 组件
 │   │   ├── editor/     编辑器专用组件
 │   │   ├── landing/    首页专用组件
 │   │   └── ui/         通用基础组件
 │   ├── hooks/          可复用的 React 业务和交互逻辑
 │   ├── stores/         跨组件共享的客户端状态
-│   ├── lib/            工具函数、计算逻辑和业务常量
-│   ├── main.tsx        应用启动入口
-│   ├── App.tsx         页面路由配置
+│   ├── lib/            工具函数、计算逻辑、强类型链接与业务常量
+│   ├── router.tsx      TanStack Router + QueryClient 工厂
+│   ├── routeTree.gen.ts 自动生成的路由类型树（纳入版本控制）
 │   └── index.css       全局样式
-├── index.html          HTML 入口
 ├── package.json        依赖和执行命令
 ├── pnpm-lock.yaml      依赖锁文件
-├── vite.config.ts      开发和构建配置
+├── vite.config.ts      TanStack Start + Nitro 开发代理与构建配置
 └── tsconfig*.json      TypeScript 配置
 
+deploy/
+└── nginx/default.conf  同源反向代理网关配置（/api、/events、SSR 分流）
 .github/workflows/    CI（PR 校验）与 CD（合并 main 自动部署）
 docs/                 部署与运维文档（部署流水线、Mac mini 常驻配置、延迟与内存诊断）
-docker-compose.yml   基础设施 + deploy profile
-Dockerfile           多阶段构建：前端构建 → 后端同源托管
+docker-compose.yml   基础设施 + deploy profile（gateway / web / app / worker）
+Dockerfile           单文件多目标构建：web（Nitro SSR）与 backend（FastAPI / ARQ）
 ```
 
 ## 许可证
