@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 
-export default function StartBanner({ label, loggedIn }: { label: string; loggedIn: boolean }) {
+import type { EntryLink } from '@/lib/links'
+
+export default function StartBanner({ label, link }: { label: string; link: EntryLink }) {
   return (
     <section className="mx-auto max-w-5xl px-6 pb-20">
       <div className="bg-scrim rounded-panel relative isolate overflow-hidden px-8 py-14 text-center">
@@ -17,22 +19,12 @@ export default function StartBanner({ label, loggedIn }: { label: string; logged
             登录即可开始，第一句需求就能拿到可上架的候选图。
           </p>
 
-          {loggedIn ? (
-            <Link
-              to="/$"
-              params={{ _splat: 'create' }}
-              className="bg-accent text-[#203025] rounded-control mt-8 inline-flex px-6 py-3 text-sm font-medium transition-opacity hover:opacity-90"
-            >
-              {label}
-            </Link>
-          ) : (
-            <Link
-              to="/auth"
-              className="bg-accent text-[#203025] rounded-control mt-8 inline-flex px-6 py-3 text-sm font-medium transition-opacity hover:opacity-90"
-            >
-              {label}
-            </Link>
-          )}
+          <Link
+            {...link}
+            className="bg-accent text-[#203025] rounded-control mt-8 inline-flex px-6 py-3 text-sm font-medium transition-opacity hover:opacity-90"
+          >
+            {label}
+          </Link>
         </div>
       </div>
     </section>

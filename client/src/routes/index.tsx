@@ -7,6 +7,7 @@ import LandingHeader from '@/components/landing/LandingHeader'
 import LandingHero from '@/components/landing/LandingHero'
 import StartBanner from '@/components/landing/StartBanner'
 import { useCurrentUser } from '@/hooks/useAuth'
+import { AUTH_ENTRY_LINK, WORKBENCH_ENTRY_LINK } from '@/lib/links'
 import { savePromptDraft, usePromptDraft } from '@/lib/promptDraft'
 
 export const Route = createFileRoute('/')({
@@ -19,7 +20,9 @@ function LandingPage() {
   const savedDraft = usePromptDraft()
 
   // 未登录一律先去登录页，登录态直接进工作台
-  const label = user ? '进入工作台' : '免费开始'
+  const entry = user
+    ? { label: '进入工作台', link: WORKBENCH_ENTRY_LINK }
+    : { label: '免费开始', link: AUTH_ENTRY_LINK }
 
   /**
    * 保存当前需求草稿后跳转创作入口。
@@ -28,11 +31,7 @@ function LandingPage() {
    */
   const start = (prompt: string) => {
     savePromptDraft(prompt)
-    if (user) {
-      void navigate({ to: '/$', params: { _splat: 'create' } })
-    } else {
-      void navigate({ to: '/auth' })
-    }
+    void navigate(entry.link)
   }
 
   return (
@@ -40,10 +39,10 @@ function LandingPage() {
       <LandingHeader account={user?.username ?? null} />
 
       <main className="flex-1">
-        <LandingHero savedDraft={savedDraft} submitLabel={label} onStart={start} />
+        <LandingHero savedDraft={savedDraft} submitLabel={entry.label} onStart={start} />
         <CapabilityShowcase />
         <DeliverySteps />
-        <StartBanner label={label} loggedIn={Boolean(user)} />
+        <StartBanner label={entry.label} link={entry.link} />
       </main>
 
       <LandingFooter />

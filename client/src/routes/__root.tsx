@@ -1,7 +1,6 @@
 import {
   ClientOnly,
   HeadContent,
-  Outlet,
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router'
@@ -16,7 +15,7 @@ const TanStackRouterDevtools = import.meta.env.DEV
         default: mod.TanStackRouterDevtools,
       })),
     )
-  : () => null
+  : null
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
@@ -35,12 +34,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     scripts: [{ src: '/theme-init.js' }],
   }),
   shellComponent: RootDocument,
-  component: RootComponent,
 })
-
-function RootComponent() {
-  return <Outlet />
-}
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -50,7 +44,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       </head>
       <body>
         {children}
-        {import.meta.env.DEV ? (
+        {TanStackRouterDevtools ? (
           <ClientOnly fallback={null}>
             <Suspense fallback={null}>
               <TanStackRouterDevtools position="bottom-right" />

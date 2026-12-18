@@ -6,16 +6,13 @@ import { z } from 'zod'
 import BrandMark from '@/components/BrandMark'
 import ThemeSwitcher from '@/components/ThemeSwitcher'
 import { errorMessage, useAuthActions, useCurrentUser } from '@/hooks/useAuth'
+import { WORKBENCH_ENTRY_LINK } from '@/lib/links'
 
 type Mode = 'login' | 'register'
 type Rules = { minLength?: number; maxLength?: number; pattern?: string; title?: string }
 
 const authSearchSchema = z.object({
-  mode: z
-    .enum(['login', 'register'])
-    .optional()
-    .catch(undefined)
-    .transform((value): Mode => value ?? 'login'),
+  mode: z.enum(['login', 'register']).optional().catch(undefined),
 })
 
 const COPY: Record<Mode, { title: string; submit: string; switchTo: Mode; switchHint: string }> = {
@@ -48,7 +45,8 @@ export const Route = createFileRoute('/auth')({
 })
 
 function AuthPage() {
-  const { mode } = Route.useSearch()
+  const { mode: searchMode } = Route.useSearch()
+  const mode: Mode = searchMode ?? 'login'
   const copy = COPY[mode]
 
   const navigate = useNavigate({ from: Route.fullPath })
@@ -60,7 +58,7 @@ function AuthPage() {
   const [password, setPassword] = useState('')
 
   if (!isLoading && user) {
-    return <Navigate to="/$" params={{ _splat: 'create' }} replace />
+    return <Navigate {...WORKBENCH_ENTRY_LINK} replace />
   }
 
   /**
@@ -73,7 +71,7 @@ function AuthPage() {
     action.mutate(
       { username, password },
       {
-        onSuccess: () => void navigate({ to: '/$', params: { _splat: 'create' }, replace: true }),
+        onSuccess: () => void navigate({ ...WORKBENCH_ENTRY_LINK, replace: true }),
       },
     )
   }

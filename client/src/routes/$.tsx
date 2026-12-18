@@ -2,13 +2,13 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
 
 // 分片 03/04 完成工作台迁移前，临时兜底未迁移的工作台路径，确保现有功能零回归。
-const LEGACY_WORKBENCH_SEGMENTS = new Set(['create', 'editor', 'marketing', 'batch', 'candidates'])
+const LEGACY_WORKBENCH_PATTERN =
+  /^(?:create|editor(?:\/[^/]+)?|marketing(?:\/[^/]+)?|batch(?:\/[^/]+)?|candidates\/[^/]+)$/
 
 const LegacyApp = lazy(() => import('@/App'))
 
 function isLegacyWorkbenchSplat(splat: string | undefined): boolean {
-  const firstSegment = splat?.split('/')[0]
-  return Boolean(firstSegment && LEGACY_WORKBENCH_SEGMENTS.has(firstSegment))
+  return Boolean(splat && LEGACY_WORKBENCH_PATTERN.test(splat))
 }
 
 export const Route = createFileRoute('/$')({

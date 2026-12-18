@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import BrandMark from '@/components/BrandMark'
 import GithubIcon from '@/components/GithubIcon'
 import ThemeSwitcher from '@/components/ThemeSwitcher'
-import { GITHUB_URL } from '@/lib/links'
+import { AUTH_ENTRY_LINK, GITHUB_URL, WORKBENCH_ENTRY_LINK } from '@/lib/links'
 
 export default function LandingHeader({ account }: { account: string | null }) {
   return (
@@ -29,14 +29,13 @@ export default function LandingHeader({ account }: { account: string | null }) {
           <ThemeSwitcher />
           {account ? (
             <Link
-              to="/$"
-              params={{ _splat: 'create' }}
+              {...WORKBENCH_ENTRY_LINK}
               className="border-line-strong text-ink hover:bg-soft rounded-control border px-3.5 py-1.5 text-sm font-medium transition-colors"
             >
               {account} · 进入工作台
             </Link>
           ) : (
-            <Link to="/auth" className="text-muted hover:text-ink text-sm transition-colors">
+            <Link {...AUTH_ENTRY_LINK} className="text-muted hover:text-ink text-sm transition-colors">
               登录
             </Link>
           )}
