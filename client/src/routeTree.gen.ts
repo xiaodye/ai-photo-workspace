@@ -14,7 +14,10 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as WorkbenchRouteImport } from './routes/_workbench'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WorkbenchCreateRouteImport } from './routes/_workbench/create'
+import { Route as WorkbenchBatchChar123RunIdChar125RouteImport } from './routes/_workbench/batch.{-$runId}'
+import { Route as WorkbenchCandidatesRunIdRouteImport } from './routes/_workbench/candidates.$runId'
 import { Route as WorkbenchEditorChar123SessionIdChar125RouteImport } from './routes/_workbench/editor.{-$sessionId}'
+import { Route as WorkbenchMarketingChar123SessionIdChar125RouteImport } from './routes/_workbench/marketing.{-$sessionId}'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,10 +43,28 @@ const WorkbenchCreateRoute = WorkbenchCreateRouteImport.update({
   path: '/create',
   getParentRoute: () => WorkbenchRoute,
 } as any)
+const WorkbenchBatchChar123RunIdChar125Route =
+  WorkbenchBatchChar123RunIdChar125RouteImport.update({
+    id: '/batch/{-$runId}',
+    path: '/batch/{-$runId}',
+    getParentRoute: () => WorkbenchRoute,
+  } as any)
+const WorkbenchCandidatesRunIdRoute =
+  WorkbenchCandidatesRunIdRouteImport.update({
+    id: '/candidates/$runId',
+    path: '/candidates/$runId',
+    getParentRoute: () => WorkbenchRoute,
+  } as any)
 const WorkbenchEditorChar123SessionIdChar125Route =
   WorkbenchEditorChar123SessionIdChar125RouteImport.update({
     id: '/editor/{-$sessionId}',
     path: '/editor/{-$sessionId}',
+    getParentRoute: () => WorkbenchRoute,
+  } as any)
+const WorkbenchMarketingChar123SessionIdChar125Route =
+  WorkbenchMarketingChar123SessionIdChar125RouteImport.update({
+    id: '/marketing/{-$sessionId}',
+    path: '/marketing/{-$sessionId}',
     getParentRoute: () => WorkbenchRoute,
   } as any)
 
@@ -52,14 +73,20 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/create': typeof WorkbenchCreateRoute
+  '/batch/{-$runId}': typeof WorkbenchBatchChar123RunIdChar125Route
+  '/candidates/$runId': typeof WorkbenchCandidatesRunIdRoute
   '/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
+  '/marketing/{-$sessionId}': typeof WorkbenchMarketingChar123SessionIdChar125Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/create': typeof WorkbenchCreateRoute
+  '/batch/{-$runId}': typeof WorkbenchBatchChar123RunIdChar125Route
+  '/candidates/$runId': typeof WorkbenchCandidatesRunIdRoute
   '/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
+  '/marketing/{-$sessionId}': typeof WorkbenchMarketingChar123SessionIdChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,13 +95,32 @@ export interface FileRoutesById {
   '/_workbench': typeof WorkbenchRouteWithChildren
   '/auth': typeof AuthRoute
   '/_workbench/create': typeof WorkbenchCreateRoute
+  '/_workbench/batch/{-$runId}': typeof WorkbenchBatchChar123RunIdChar125Route
+  '/_workbench/candidates/$runId': typeof WorkbenchCandidatesRunIdRoute
   '/_workbench/editor/{-$sessionId}': typeof WorkbenchEditorChar123SessionIdChar125Route
+  '/_workbench/marketing/{-$sessionId}': typeof WorkbenchMarketingChar123SessionIdChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/auth' | '/create' | '/editor/{-$sessionId}'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/auth'
+    | '/create'
+    | '/batch/{-$runId}'
+    | '/candidates/$runId'
+    | '/editor/{-$sessionId}'
+    | '/marketing/{-$sessionId}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/auth' | '/create' | '/editor/{-$sessionId}'
+  to:
+    | '/'
+    | '/$'
+    | '/auth'
+    | '/create'
+    | '/batch/{-$runId}'
+    | '/candidates/$runId'
+    | '/editor/{-$sessionId}'
+    | '/marketing/{-$sessionId}'
   id:
     | '__root__'
     | '/'
@@ -82,7 +128,10 @@ export interface FileRouteTypes {
     | '/_workbench'
     | '/auth'
     | '/_workbench/create'
+    | '/_workbench/batch/{-$runId}'
+    | '/_workbench/candidates/$runId'
     | '/_workbench/editor/{-$sessionId}'
+    | '/_workbench/marketing/{-$sessionId}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkbenchCreateRouteImport
       parentRoute: typeof WorkbenchRoute
     }
+    '/_workbench/batch/{-$runId}': {
+      id: '/_workbench/batch/{-$runId}'
+      path: '/batch/{-$runId}'
+      fullPath: '/batch/{-$runId}'
+      preLoaderRoute: typeof WorkbenchBatchChar123RunIdChar125RouteImport
+      parentRoute: typeof WorkbenchRoute
+    }
+    '/_workbench/candidates/$runId': {
+      id: '/_workbench/candidates/$runId'
+      path: '/candidates/$runId'
+      fullPath: '/candidates/$runId'
+      preLoaderRoute: typeof WorkbenchCandidatesRunIdRouteImport
+      parentRoute: typeof WorkbenchRoute
+    }
     '/_workbench/editor/{-$sessionId}': {
       id: '/_workbench/editor/{-$sessionId}'
       path: '/editor/{-$sessionId}'
@@ -136,18 +199,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkbenchEditorChar123SessionIdChar125RouteImport
       parentRoute: typeof WorkbenchRoute
     }
+    '/_workbench/marketing/{-$sessionId}': {
+      id: '/_workbench/marketing/{-$sessionId}'
+      path: '/marketing/{-$sessionId}'
+      fullPath: '/marketing/{-$sessionId}'
+      preLoaderRoute: typeof WorkbenchMarketingChar123SessionIdChar125RouteImport
+      parentRoute: typeof WorkbenchRoute
+    }
   }
 }
 
 interface WorkbenchRouteChildren {
   WorkbenchCreateRoute: typeof WorkbenchCreateRoute
+  WorkbenchBatchChar123RunIdChar125Route: typeof WorkbenchBatchChar123RunIdChar125Route
+  WorkbenchCandidatesRunIdRoute: typeof WorkbenchCandidatesRunIdRoute
   WorkbenchEditorChar123SessionIdChar125Route: typeof WorkbenchEditorChar123SessionIdChar125Route
+  WorkbenchMarketingChar123SessionIdChar125Route: typeof WorkbenchMarketingChar123SessionIdChar125Route
 }
 
 const WorkbenchRouteChildren: WorkbenchRouteChildren = {
   WorkbenchCreateRoute: WorkbenchCreateRoute,
+  WorkbenchBatchChar123RunIdChar125Route:
+    WorkbenchBatchChar123RunIdChar125Route,
+  WorkbenchCandidatesRunIdRoute: WorkbenchCandidatesRunIdRoute,
   WorkbenchEditorChar123SessionIdChar125Route:
     WorkbenchEditorChar123SessionIdChar125Route,
+  WorkbenchMarketingChar123SessionIdChar125Route:
+    WorkbenchMarketingChar123SessionIdChar125Route,
 }
 
 const WorkbenchRouteWithChildren = WorkbenchRoute._addFileChildren(

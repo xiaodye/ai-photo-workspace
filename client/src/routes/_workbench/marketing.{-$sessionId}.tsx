@@ -1,15 +1,22 @@
 import { Input } from '@heroui/react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import AssetLibrary from '@/components/AssetLibrary'
-import ProgressBar from '@/components/ui/ProgressBar'
 import type { Asset } from '@/api/assets'
 import type { SessionDetail } from '@/api/sessions'
-import { errorMessage } from '@/hooks/useAuth'
+import AssetLibrary from '@/components/AssetLibrary'
+import ProgressBar from '@/components/ui/ProgressBar'
 import { useAssetLibrary } from '@/hooks/useAssets'
-import { useCreateSession, useExportPack, useSession, useSessionTools, useSessions } from '@/hooks/useSessions'
+import { errorMessage } from '@/hooks/useAuth'
+import {
+  useCreateSession,
+  useExportPack,
+  useSession,
+  useSessionTools,
+  useSessions,
+} from '@/hooks/useSessions'
 import { shortTitle } from '@/lib/format'
+import { MARKETING_ENTRY_LINK, editorEntryLink, marketingEntryLink } from '@/lib/links'
 import {
   DELIVERY_RATIOS,
   KIND_LABELS,
@@ -20,8 +27,12 @@ import {
 } from '@/lib/marketing'
 import { toast } from '@/stores/toasts'
 
-export default function MarketingPage() {
-  const { sessionId = '' } = useParams()
+export const Route = createFileRoute('/_workbench/marketing/{-$sessionId}')({
+  component: MarketingPage,
+})
+
+function MarketingPage() {
+  const { sessionId = '' } = Route.useParams()
   return sessionId ? <Workspace sessionId={sessionId} /> : <Picker />
 }
 
@@ -35,7 +46,7 @@ function Picker() {
    *
    * @param id 已有会话的标识。
    */
-  const open = (id: string) => navigate(`/marketing/${id}`)
+  const open = (id: string) => void navigate(marketingEntryLink(id))
 
   return (
     <div className="mx-auto max-w-4xl px-8 py-10">
@@ -87,7 +98,7 @@ function Workspace({ sessionId }: { sessionId: string }) {
           {isError ? '回到列表另选一个会话。' : '正在读取画布与素材'}
         </p>
         {isError && (
-          <Link to="/marketing" className="text-brand-strong mt-4 text-sm">
+          <Link {...MARKETING_ENTRY_LINK} className="text-brand-strong mt-4 text-sm">
             返回导出物料
           </Link>
         )}
@@ -155,7 +166,7 @@ function Workspace({ sessionId }: { sessionId: string }) {
       <PageTitle
         action={
           <Link
-            to={`/editor/${sessionId}`}
+            {...editorEntryLink(sessionId)}
             className="border-line text-muted hover:bg-soft hover:text-ink shrink-0 rounded-control border px-3 py-1.5 text-xs font-medium"
           >
             回编辑器
@@ -164,7 +175,7 @@ function Workspace({ sessionId }: { sessionId: string }) {
       />
 
       <section className="border-line bg-paper mb-8 flex items-center gap-4 rounded-[18px] border p-4">
-        <div className="bg-canvas border-line size-20 shrink-0 overflow-hidden rounded-[12px] border">
+        <div className="bg-canvas border-line rounded-control size-20 shrink-0 overflow-hidden border">
           {current && <img src={current.url} alt="" className="size-full object-contain" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -300,7 +311,7 @@ function SessionSwitch({ currentId }: { currentId: string }) {
   return (
     <select
       value={currentId}
-      onChange={(event) => navigate(`/marketing/${event.target.value}`)}
+      onChange={(event) => void navigate(marketingEntryLink(event.target.value))}
       className="border-line text-ink max-w-44 shrink-0 truncate rounded-control border bg-transparent px-2 py-1.5 text-xs"
       aria-label="切换会话"
     >

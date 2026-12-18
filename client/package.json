@@ -22,7 +22,6 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-konva": "^19.2.5",
-    "react-router-dom": "^7.18.2",
     "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },

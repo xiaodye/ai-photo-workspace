@@ -1,17 +1,16 @@
 import { Checkbox, Input } from '@heroui/react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import type { Asset } from '@/api/assets'
 import { isTerminal } from '@/api/runs'
 import ImageDropzone from '@/components/ImageDropzone'
 import ModelKeyNotice from '@/components/ModelKeyNotice'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { useCreateBatch, useBatch, useBatches, useExportBatch } from '@/hooks/useBatch'
-import { errorMessage } from '@/hooks/useAuth'
 import { useAssetLibrary, useUploadAsset } from '@/hooks/useAssets'
+import { errorMessage } from '@/hooks/useAuth'
+import { useBatch, useBatches, useCreateBatch, useExportBatch } from '@/hooks/useBatch'
 import { useModelSettings } from '@/hooks/useModelSettings'
-import { formatDateTime } from '@/lib/format'
 import {
   BATCH_STEPS,
   EMPTY_DRAFT,
@@ -21,14 +20,20 @@ import {
   draftReady,
   operationsOf,
 } from '@/lib/batch'
+import { formatDateTime } from '@/lib/format'
+import { BATCH_ENTRY_LINK, batchEntryLink } from '@/lib/links'
 import { toast } from '@/stores/toasts'
 
 const MAX_IMAGES = 20
 // 只有这几个批处理步骤会调用云端模型，其余步骤纯本地执行
 const CLOUD_OPS = new Set(['replace_background', 'upscale_image', 'expand_canvas'])
 
-export default function BatchPage() {
-  const { runId = '' } = useParams()
+export const Route = createFileRoute('/_workbench/batch/{-$runId}')({
+  component: BatchPage,
+})
+
+function BatchPage() {
+  const { runId = '' } = Route.useParams()
   return runId ? <Watch runId={runId} /> : <Compose />
 }
 
@@ -67,7 +72,7 @@ function Compose() {
         operations: operationsOf(draft),
         formats: draft.formats,
       },
-      { onSuccess: (run) => navigate(`/batch/${run.id}`) },
+      { onSuccess: (run) => void navigate(batchEntryLink(run.id)) },
     )
   }
 
@@ -98,7 +103,9 @@ function Compose() {
                 />
                 <button
                   type="button"
-                  onClick={() => setAssets((current) => current.filter((item) => item.id !== asset.id))}
+                  onClick={() =>
+                    setAssets((current) => current.filter((item) => item.id !== asset.id))
+                  }
                   className="bg-scrim/70 absolute -top-1 -right-1 grid size-5 place-items-center rounded-full text-[10px] text-white"
                   aria-label="移除"
                 >
@@ -112,17 +119,20 @@ function Compose() {
           <div className="mt-4">
             <p className="text-faint mb-2 text-xs">从历史素材添加</p>
             <ul className="flex flex-wrap gap-2">
-              {groups.flatMap((group) => group.assets).slice(0, 12).map((asset) => (
-                <li key={asset.id}>
-                  <button type="button" onClick={() => add(asset)} className="block">
-                    <img
-                      src={asset.url}
-                      alt=""
-                      className="border-line size-14 rounded-[10px] border object-cover hover:border-brand"
-                    />
-                  </button>
-                </li>
-              ))}
+              {groups
+                .flatMap((group) => group.assets)
+                .slice(0, 12)
+                .map((asset) => (
+                  <li key={asset.id}>
+                    <button type="button" onClick={() => add(asset)} className="block">
+                      <img
+                        src={asset.url}
+                        alt=""
+                        className="border-line size-14 rounded-[10px] border object-cover hover:border-brand"
+                      />
+                    </button>
+                  </li>
+                ))}
             </ul>
           </div>
         )}
@@ -151,7 +161,7 @@ function Compose() {
             {history.map((item) => (
               <li key={item.run.id}>
                 <Link
-                  to={`/batch/${item.run.id}`}
+                  {...batchEntryLink(item.run.id)}
                   className="border-line bg-paper hover:border-brand flex items-center justify-between rounded-[14px] border px-4 py-3"
                 >
                   <span className="text-ink text-sm">
@@ -199,7 +209,7 @@ function Watch({ runId }: { runId: string }) {
     return (
       <div className="flex h-full flex-col items-center justify-center px-8 text-center">
         <h1 className="text-ink text-lg font-semibold">任务不存在</h1>
-        <Link to="/batch" className="text-brand-strong mt-4 text-sm">
+        <Link {...BATCH_ENTRY_LINK} className="text-brand-strong mt-4 text-sm">
           返回批量
         </Link>
       </div>
@@ -221,7 +231,7 @@ function Watch({ runId }: { runId: string }) {
         </div>
         <div className="flex items-center gap-2">
           <Link
-            to="/batch"
+            {...BATCH_ENTRY_LINK}
             className="border-line text-muted hover:text-ink rounded-control border px-3 py-1.5 text-xs font-medium"
           >
             新任务
@@ -373,7 +383,9 @@ function Pipeline({
                       type="button"
                       onClick={() => onChange({ ...draft, scale })}
                       className={`rounded-control px-3 py-1.5 text-xs ${
-                        draft.scale === scale ? 'bg-action text-action-foreground' : 'border-line text-muted border'
+                        draft.scale === scale
+                          ? 'bg-action text-action-foreground'
+                          : 'border-line text-muted border'
                       }`}
                     >
                       {scale} 倍

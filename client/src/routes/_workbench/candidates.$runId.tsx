@@ -1,16 +1,21 @@
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState, type ReactNode } from 'react'
 
 import type { Asset } from '@/api/assets'
 import ProgressBar from '@/components/ui/ProgressBar'
 import { useRun } from '@/hooks/useRun'
 import { useCreateSession } from '@/hooks/useSessions'
+import { editorEntryLink } from '@/lib/links'
 
-export default function CandidatesPage() {
-  const { runId = '' } = useParams()
+export const Route = createFileRoute('/_workbench/candidates/$runId')({
+  component: CandidatesPage,
+})
+
+function CandidatesPage() {
+  const { runId } = Route.useParams()
   const navigate = useNavigate()
   const [picked, setPicked] = useState<string | null>(null)
-  const { status, progress, stage, error, prompt, candidates, notFound } = useRun(runId || null)
+  const { status, progress, stage, error, prompt, candidates, notFound } = useRun(runId)
   const createSession = useCreateSession()
 
   // 采用一张进入编辑，同批其余候选一并带进会话图片墙
@@ -25,7 +30,7 @@ export default function CandidatesPage() {
         asset_ids: candidates.map((asset) => asset.id),
         title: prompt ?? undefined,
       },
-      { onSuccess: (session) => navigate(`/editor/${session.id}`) },
+      { onSuccess: (session) => void navigate(editorEntryLink(session.id)) },
     )
 
   if (notFound) {
@@ -140,7 +145,7 @@ function Centered({
 }: {
   title: string
   hint: string
-  children?: React.ReactNode
+  children?: ReactNode
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-8 text-center">
