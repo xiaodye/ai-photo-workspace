@@ -6,3 +6,6 @@ backend/.pytest_cache
 backend/.ruff_cache
 client/node_modules
 client/dist
+client/.output
+client/.nitro
+client/.tanstack

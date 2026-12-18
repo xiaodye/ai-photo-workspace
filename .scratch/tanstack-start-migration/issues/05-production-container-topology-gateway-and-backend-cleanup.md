@@ -4,9 +4,9 @@
 
 **Blocked by:** 04: 迁移导出、批量与候选路由并清理旧版路由体系
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 后端已移除静态前端文件托管兜底路由与对应目录配置，`/api/*` 与 `/events/*` 未知路径继续返回标准 JSON 404，后端代码检查与全套 `pytest` 回归测试全部通过
-- [ ] 统一多目标容器构建可分别成功构建前端 Nitro SSR 镜像与后端 Python 镜像，容器运行不依赖开发依赖
-- [ ] Compose 部署编排包含同源网关、前端 SSR、后端 API 与后台 Worker 四个服务，对外统一由网关承接宿主 `7302` 端口，且配置校验通过
-- [ ] 经由网关 `7302` 端口实测验证：`GET /` 与 `GET /auth` 返回 SSR HTML，`GET /editor/smoke` 返回 200 HTML 壳，`/api/health` 与 Cookie 登录态正常，20 MB 图片上传不被网关拦截，`/events/runs/:runId` SSE 流无缓冲实时到达
+- [x] 后端已移除静态前端文件托管兜底路由与对应目录配置，`/api/*` 与 `/events/*` 未知路径继续返回标准 JSON 404，后端代码检查与全套 `pytest` 回归测试全部通过
+- [x] 统一多目标容器构建可分别成功构建前端 Nitro SSR 镜像与后端 Python 镜像，容器运行不依赖开发依赖
+- [x] Compose 部署编排包含同源网关、前端 SSR、后端 API 与后台 Worker 四个服务，对外统一由网关承接宿主 `7302` 端口，且配置校验通过
+- [x] 经由网关 `7302` 端口实测验证：`GET /` 与 `GET /auth` 返回 SSR HTML，`GET /editor/smoke` 返回 200 HTML 壳，`/api/health` 与 Cookie 登录态正常，20 MB 图片上传不被网关拦截，`/events/runs/:runId` SSE 流无缓冲实时到达

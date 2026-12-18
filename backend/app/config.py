@@ -54,10 +54,6 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.app_env == "production"
 
-    @property
-    def frontend_dist(self) -> Path:
-        return ROOT_DIR / "client" / "dist"
-
 
 @lru_cache
 def get_settings() -> Settings:

@@ -49,14 +49,37 @@ services:
       timeout: 3s
       retries: 10
 
-  # 以下两个仅在部署时启用：docker compose --profile deploy up -d
-  app:
+  # 以下四个仅在部署时启用：docker compose --profile deploy up -d
+  gateway:
     profiles: ["deploy"]
-    build: .
+    image: nginx:1.27-alpine
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 7302
     ports:
       - "7302:7302"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web
+      - app
+
+  web:
+    profiles: ["deploy"]
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 7301
+
+  app:
+    profiles: ["deploy"]
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 7302
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://retouch:retouch_dev@postgres:5432/retouch
@@ -73,7 +96,9 @@ services:
 
   worker:
     profiles: ["deploy"]
-    build: .
+    build:
+      context: .
+      target: backend
     restart: unless-stopped
     command: arq app.worker.WorkerSettings
     env_file: .env
