@@ -1,6 +1,7 @@
 import { Button, Input } from '@heroui/react'
-import { useState } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useState, type FormEvent } from 'react'
+import { z } from 'zod'
 
 import BrandMark from '@/components/BrandMark'
 import ThemeSwitcher from '@/components/ThemeSwitcher'
@@ -8,6 +9,14 @@ import { errorMessage, useAuthActions, useCurrentUser } from '@/hooks/useAuth'
 
 type Mode = 'login' | 'register'
 type Rules = { minLength?: number; maxLength?: number; pattern?: string; title?: string }
+
+const authSearchSchema = z.object({
+  mode: z
+    .enum(['login', 'register'])
+    .optional()
+    .catch(undefined)
+    .transform((value): Mode => value ?? 'login'),
+})
 
 const COPY: Record<Mode, { title: string; submit: string; switchTo: Mode; switchHint: string }> = {
   login: { title: '登录', submit: '登录', switchTo: 'register', switchHint: '还没有账号？注册' },
@@ -33,12 +42,16 @@ const RULES: Record<Mode, { username: Rules; password: Rules }> = {
   },
 }
 
-export default function AuthPage() {
-  const [params, setParams] = useSearchParams()
-  const mode: Mode = params.get('mode') === 'register' ? 'register' : 'login'
+export const Route = createFileRoute('/auth')({
+  validateSearch: authSearchSchema,
+  component: AuthPage,
+})
+
+function AuthPage() {
+  const { mode } = Route.useSearch()
   const copy = COPY[mode]
 
-  const navigate = useNavigate()
+  const navigate = useNavigate({ from: Route.fullPath })
   const { user, isLoading } = useCurrentUser()
   const { login, register } = useAuthActions()
   const action = mode === 'login' ? login : register
@@ -46,16 +59,23 @@ export default function AuthPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
 
-  if (!isLoading && user) return <Navigate to="/create" replace />
+  if (!isLoading && user) {
+    return <Navigate to="/$" params={{ _splat: 'create' }} replace />
+  }
 
   /**
    * 阻止表单刷新并提交当前模式的认证请求。
    *
    * @param event 当前浏览器或画布交互事件。
    */
-  const submit = (event: React.FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    action.mutate({ username, password }, { onSuccess: () => navigate('/create', { replace: true }) })
+    action.mutate(
+      { username, password },
+      {
+        onSuccess: () => void navigate({ to: '/$', params: { _splat: 'create' }, replace: true }),
+      },
+    )
   }
 
   /**
@@ -63,12 +83,14 @@ export default function AuthPage() {
    */
   const switchMode = () => {
     action.reset()
-    setParams({ mode: copy.switchTo })
+    void navigate({ search: { mode: copy.switchTo } })
   }
 
   return (
     <div className="relative isolate flex min-h-screen items-center justify-center px-6 py-12">
-      <div className="absolute top-5 right-5 z-10"><ThemeSwitcher /></div>
+      <div className="absolute top-5 right-5 z-10">
+        <ThemeSwitcher />
+      </div>
       <div className="bg-glow absolute inset-x-0 top-0 h-[420px]" aria-hidden />
 
       <div className="relative w-full max-w-sm">

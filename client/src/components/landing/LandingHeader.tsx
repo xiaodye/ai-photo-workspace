@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 
 import BrandMark from '@/components/BrandMark'
 import GithubIcon from '@/components/GithubIcon'
@@ -29,7 +29,8 @@ export default function LandingHeader({ account }: { account: string | null }) {
           <ThemeSwitcher />
           {account ? (
             <Link
-              to="/create"
+              to="/$"
+              params={{ _splat: 'create' }}
               className="border-line-strong text-ink hover:bg-soft rounded-control border px-3.5 py-1.5 text-sm font-medium transition-colors"
             >
               {account} · 进入工作台

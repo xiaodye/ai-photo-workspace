@@ -1,21 +1,31 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useNavigate as useStartNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import RequireAuth from '@/layouts/RequireAuth'
 import WorkbenchLayout from '@/layouts/WorkbenchLayout'
-import AuthPage from '@/pages/AuthPage'
 import BatchPage from '@/pages/BatchPage'
 import CandidatesPage from '@/pages/CandidatesPage'
 import CreatePage from '@/pages/CreatePage'
 import EditorPage from '@/pages/EditorPage'
-import LandingPage from '@/pages/LandingPage'
 import MarketingPage from '@/pages/MarketingPage'
+
+function HandOffToStart({ to }: { to: '/' | '/auth' }) {
+  const navigate = useStartNavigate()
+
+  useEffect(() => {
+    void navigate({ to, replace: true })
+  }, [navigate, to])
+
+  return null
+}
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/auth" element={<AuthPage />} />
+        <Route path="/" element={<HandOffToStart to="/" />} />
+        <Route path="/auth" element={<HandOffToStart to="/auth" />} />
 
         <Route element={<RequireAuth />}>
           <Route element={<WorkbenchLayout />}>
@@ -30,7 +40,7 @@ export default function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<HandOffToStart to="/" />} />
       </Routes>
     </BrowserRouter>
   )
