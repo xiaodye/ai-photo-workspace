@@ -31,12 +31,14 @@ def ensure_bucket() -> None:
 
 
 async def put(key: str, data: bytes, content_type: str) -> None:
+    settings = get_settings()
     await asyncio.to_thread(
         _client().put_object,
-        Bucket=get_settings().s3_bucket,
+        Bucket=settings.s3_bucket,
         Key=key,
         Body=data,
         ContentType=content_type,
+        CacheControl=f"private, max-age={settings.s3_url_ttl}",
     )
 
 

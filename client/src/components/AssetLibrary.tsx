@@ -54,7 +54,13 @@ function LibraryGroupCard({
           className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
         >
           <span className="bg-canvas border-line size-14 shrink-0 overflow-hidden rounded-[10px] border">
-            <img src={group.cover.url} alt="" className="size-full object-cover" />
+            <img
+              src={group.cover.url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
           </span>
           <span className="min-w-0 flex-1">
             <span className="text-ink block truncate text-sm font-medium">{group.title}</span>

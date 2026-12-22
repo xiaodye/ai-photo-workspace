@@ -270,7 +270,13 @@ function LayerRow({
       >
         <span className="bg-canvas border-line rounded-chip size-8 shrink-0 overflow-hidden border">
           {thumb ? (
-            <img src={thumb.url} alt="" className="size-full object-cover" />
+            <img
+              src={thumb.url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
           ) : (
             <span className="text-faint grid size-full place-items-center text-[10px]">
               {layer.kind === 'text' ? '文' : ''}

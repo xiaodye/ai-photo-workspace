@@ -14,6 +14,7 @@ export default function AssetCard({ asset, onSelect }: { asset: Asset; onSelect?
           src={asset.url}
           alt=""
           loading="lazy"
+          decoding="async"
           className="size-full object-contain transition-transform group-hover:scale-[1.02]"
         />
         {asset.has_alpha && (
