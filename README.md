@@ -50,36 +50,36 @@
 
 在对话框描述需求，查看 Agent 生成的计划，确认后执行修图任务：
 
-![自然语言修图](./client/public/image-1.png)
-![自然语言修图](./client/public/image-2.png)
+![自然语言修图](./docs/images/image-1.png)
+![自然语言修图](./docs/images/image-2.png)
 
 ### 交互式画布编辑器
 
 画布缩放平移、图层文档管理、撤销重做，前后对比滑杆一拖即见修图效果：
 
-![画布编辑器](./client/public/image-3.png)
+![画布编辑器](./docs/images/image-3.png)
 
 ### 智能区域选择与局部编辑
 
 通过 SAM 点选或手动圈选确定区域，再执行局部消除或内容替换；编辑结果通过遮罩合成到原图：
 
-![智能选区](./client/public/image-4.png)
+![智能选区](./docs/images/image-4.png)
 
 ### 图层拆分
 
 将图片拆分为主体、背景及可选的 OCR 文字层，在图层面板中分别编辑。文字样式还原的限制见下文“能力边界”：
 
-![图层拆分](./client/public/image-5.png)
+![图层拆分](./docs/images/image-5.png)
 
 ### 多步计划与人机协作
 
 复杂需求生成带依赖关系的执行计划，支持确认执行、重试失败步骤或取消后续操作：
 
-![多步计划](./client/public/image-6.png)
+![多步计划](./docs/images/image-6.png)
 
 ## 🏗️ 技术栈与架构
 
-![技术栈](./client/public/ai-photo-workspace-stack.svg)
+![技术栈](./docs/images/ai-photo-workspace-stack.svg)
 
 ## 🚀 快速开始
 
