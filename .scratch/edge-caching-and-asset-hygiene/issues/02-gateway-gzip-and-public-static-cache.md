@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 通过同源网关请求超过压缩阈值的脚本、样式表、HTML 页面及 JSON 接口（携带 `Accept-Encoding: gzip`）时，响应头包含 `Content-Encoding: gzip` 与 `Vary: Accept-Encoding`
-- [ ] 实时事件流接口在携带 `Accept-Encoding: gzip` 时保持不压缩（无 `Content-Encoding: gzip`）且无代理缓冲，流式推送实时到达无延迟
-- [ ] 主题初始化脚本与各类站点图标经由网关返回 `Cache-Control: public, max-age=3600`，且均正常返回 200
-- [ ] 打包后的带哈希脚本与样式表继续保持 `Cache-Control: public, max-age=31536000, immutable`，首页与认证页 HTML 继续不附加强缓存头
-- [ ] Docker Compose 部署配置校验与本地容器网关端到端实测通过
+- [x] 通过同源网关请求超过压缩阈值的脚本、样式表、HTML 页面及 JSON 接口（携带 `Accept-Encoding: gzip`）时，响应头包含 `Content-Encoding: gzip` 与 `Vary: Accept-Encoding`
+- [x] 实时事件流接口在携带 `Accept-Encoding: gzip` 时保持不压缩（无 `Content-Encoding: gzip`）且无代理缓冲，流式推送实时到达无延迟
+- [x] 主题初始化脚本与各类站点图标经由网关返回 `Cache-Control: public, max-age=3600`，且均正常返回 200
+- [x] 打包后的带哈希脚本与样式表继续保持 `Cache-Control: public, max-age=31536000, immutable`，首页与认证页 HTML 继续不附加强缓存头
+- [x] Docker Compose 部署配置校验与本地容器网关端到端实测通过
