@@ -115,6 +115,7 @@ function Candidate({
         src={asset.url}
         alt={`候选图 ${index + 1}`}
         loading="lazy"
+        decoding="async"
         className="absolute inset-0 size-full object-contain transition-transform duration-300 group-hover:scale-[1.01]"
       />
       <span className="text-muted bg-paper/90 absolute top-2 left-2 rounded-full px-2 py-0.5 text-xs font-medium backdrop-blur">

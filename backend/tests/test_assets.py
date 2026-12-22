@@ -4,6 +4,7 @@ import httpx
 import pytest
 from PIL import Image
 
+from app.config import get_settings
 from app.services.images import ImageRejected, probe
 
 
@@ -32,6 +33,17 @@ async def test_upload_returns_metadata_and_signed_url(signed_in: httpx.AsyncClie
     assert body["image_format"] == "PNG"
     assert body["kind"] == "original"
     assert "X-Amz-Signature" in body["url"]
+
+
+async def test_upload_sets_private_cache_control_header(signed_in: httpx.AsyncClient):
+    response = await signed_in.post("/api/assets", files=upload_payload(make_image((320, 200))))
+
+    assert response.status_code == 201
+    async with httpx.AsyncClient(trust_env=False) as http:
+        fetched = await http.get(response.json()["url"])
+
+    assert fetched.status_code == 200
+    assert fetched.headers.get("cache-control") == f"private, max-age={get_settings().s3_url_ttl}"
 
 
 async def test_upload_detects_alpha_channel(signed_in: httpx.AsyncClient):

@@ -99,6 +99,8 @@ function Compose() {
                 <img
                   src={asset.url}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="border-line size-16 rounded-[10px] border object-cover"
                 />
                 <button
@@ -128,6 +130,8 @@ function Compose() {
                       <img
                         src={asset.url}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         className="border-line size-14 rounded-[10px] border object-cover hover:border-brand"
                       />
                     </button>
@@ -259,6 +263,8 @@ function Watch({ runId }: { runId: string }) {
             <img
               src={item.source.url}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="bg-canvas size-16 shrink-0 rounded-[10px] object-contain"
             />
             <div className="min-w-0 flex-1">
@@ -275,6 +281,8 @@ function Watch({ runId }: { runId: string }) {
                   key={output.id}
                   src={output.url}
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="border-line size-12 rounded-[8px] border object-cover"
                 />
               ))}

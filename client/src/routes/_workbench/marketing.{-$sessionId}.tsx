@@ -176,7 +176,14 @@ function Workspace({ sessionId }: { sessionId: string }) {
 
       <section className="border-line bg-paper mb-8 flex items-center gap-4 rounded-[18px] border p-4">
         <div className="bg-canvas border-line rounded-control size-20 shrink-0 overflow-hidden border">
-          {current && <img src={current.url} alt="" className="size-full object-contain" />}
+          {current && (
+            <img
+              src={current.url}
+              alt=""
+              decoding="async"
+              className="size-full object-contain"
+            />
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-ink truncate text-sm font-medium" title={session.title}>
@@ -421,7 +428,13 @@ function PackList({
                   }`}
                 >
                   <div className="bg-canvas relative aspect-square">
-                    <img src={asset.url} alt="" className="size-full object-contain" />
+                    <img
+                      src={asset.url}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-contain"
+                    />
                     <span
                       className={`absolute top-2 left-2 grid size-6 place-items-center rounded-full border-2 ${
                         active

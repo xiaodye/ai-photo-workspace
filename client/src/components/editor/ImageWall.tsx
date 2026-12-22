@@ -63,6 +63,7 @@ export default function ImageWall({
                 src={asset.url}
                 alt=""
                 loading="lazy"
+                decoding="async"
                 className="size-full object-contain transition-transform duration-150 group-hover:scale-[1.03]"
               />
               <span className="bg-scrim/70 absolute right-0 bottom-0 left-0 py-0.5 text-[10px] text-white">

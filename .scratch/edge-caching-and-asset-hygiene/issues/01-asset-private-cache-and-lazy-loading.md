@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] 新上传与新生成的素材写入对象存储时自动附带 `Cache-Control: private, max-age=<当前配置的签名有效期>`，不改动预签名 URL 机制与数据库表结构
-- [ ] 素材上传集成测试通过真实请求返回的预签名 URL，验证对象存储返回预期的 `Cache-Control` 响应头，且现有后端静态检查与全量测试套件通过
-- [ ] 前端所有列表、卡片、素材墙、图层面板、批量列表、候选结果及侧边缩略图均启用 `loading="lazy"` 与 `decoding="async"`，营销页主预览大图保持立即加载（仅启用 `decoding="async"`）
-- [ ] 前端代码检查与生产构建通过，画布编辑与历史素材读取无回归
+- [x] 新上传与新生成的素材写入对象存储时自动附带 `Cache-Control: private, max-age=<当前配置的签名有效期>`，不改动预签名 URL 机制与数据库表结构
+- [x] 素材上传集成测试通过真实请求返回的预签名 URL，验证对象存储返回预期的 `Cache-Control` 响应头，且现有后端静态检查与全量测试套件通过
+- [x] 前端所有列表、卡片、素材墙、图层面板、批量列表、候选结果及侧边缩略图均启用 `loading="lazy"` 与 `decoding="async"`，营销页主预览大图保持立即加载（仅启用 `decoding="async"`）
+- [x] 前端代码检查与生产构建通过，画布编辑与历史素材读取无回归
