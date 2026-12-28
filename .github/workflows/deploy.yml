@@ -14,178 +14,70 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  SSH_HOST: ssh.x-pages.cc.cd
-  SSH_USER: lansen
-  APP_DIR: apps/ai-photo-workspace
-  # Mac Mini 的 sshd 主机公钥（Ed25519），固定写死避免中间人攻击
-  SSH_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIADfrdQkQe/FYKVNWMg8zOGuqAIV2e/mBCAN+TCdm7bs
-
 jobs:
   deploy:
-    name: 部署到 Mac Mini
+    name: Deploy to Mac Mini (Tailscale)
     # 只在本人仓库运行，fork 出来的仓库即使改了 workflow 也跑不到你的机器
     if: github.repository_owner == 'xiaodye'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # 取完整历史，让 Mac Mini 上的 .git 同步后仍是可用的仓库
-          fetch-depth: 0
-
-      - name: 安装 cloudflared
-        run: |
-          curl -fsSL -o /tmp/cloudflared \
-            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
-          sudo install -m 0755 /tmp/cloudflared /usr/local/bin/cloudflared
-          cloudflared --version
-          rsync --version | head -1
-
-      - name: 准备 SSH 凭证
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          # 先校验私钥本身可用，失败信息比 SSH 报错更直观
-          ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null
-          echo "${SSH_HOST} ${SSH_HOST_KEY}" >> ~/.ssh/known_hosts
-
-      - name: 同步代码到 Mac Mini
+      - name: Validate deployment secrets
         env:
-          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+          MAC_MINI_HOST: ${{ secrets.MAC_MINI_HOST }}
+          MAC_MINI_USER: ${{ secrets.MAC_MINI_USER }}
+          MAC_MINI_SSH_KEY: ${{ secrets.MAC_MINI_SSH_KEY }}
         run: |
-          # 走 rsync 而不是让 Mac Mini 自己 git pull：家庭宽带访问 GitHub 不稳定，
-          # runner 侧拿到代码后再增量同步，避免把网络抖动变成部署失败。
-          # 排除项保护 Mac Mini 上的本地配置不被覆盖或删除。
-          # 注意：.git 也要同步，这样服务器上仍然是干净的仓库（可 git log / 按 commit 回滚）。
-          rsync -az --delete --stats \
-            --exclude '.DS_Store' \
-            --exclude '.metadata_never_index' \
-            --exclude '.env' \
-            --exclude '.env.local' \
-            --exclude 'docker-compose.override.yml' \
-            --exclude 'Dockerfile.local' \
-            --exclude 'node_modules/' \
-            --exclude '.venv/' \
-            --exclude '__pycache__/' \
-            --exclude 'client/.output/' \
-            --exclude 'client/.nitro/' \
-            --exclude 'client/.tanstack/' \
-            -e "ssh -o ProxyCommand='cloudflared access ssh --hostname %h' -o IdentitiesOnly=yes -o ConnectTimeout=30 -o ServerAliveInterval=15" \
-            ./ "${SSH_USER}@${SSH_HOST}:${APP_DIR}/"
-
-      - name: 检查服务器本地配置
-        env:
-          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: |
-          # 这三个文件不会被 rsync 同步（在排除列表里），必须事先在服务器上准备好。
-          # 缺失时提前失败并给出明确指引，避免只看到 compose 的 "env file .env not found"。
-          ssh -o ProxyCommand="cloudflared access ssh --hostname %h" \
-              -o IdentitiesOnly=yes \
-              -o ConnectTimeout=30 \
-              "${SSH_USER}@${SSH_HOST}" 'bash -s' <<'EOS'
-          set -uo pipefail
-          cd ~/apps/ai-photo-workspace
-
-          missing=""
-          for f in .env docker-compose.override.yml Dockerfile.local; do
-            [ -f "$f" ] || missing="$missing $f"
-          done
-
-          if [ -n "$missing" ]; then
-            echo "::error::服务器缺少本地配置文件:$missing"
-            echo "  请在 Mac Mini 上按 docs/deploy-mac-mini.md 的「前置条件」准备："
-            echo "    cp .env.example .env"
-            echo "    cp docker-compose.override.example.yml docker-compose.override.yml"
-            echo "    cp Dockerfile Dockerfile.local"
-            exit 1
-          fi
-
-          # 用户模型 Key 的加密主密钥必须存在且非空，否则部署“成功”但用户保存 Key 时才 503
-          key="$(sed -n 's/^CREDENTIAL_ENCRYPTION_KEY=//p' .env | head -1)"
-          if [ -z "$key" ]; then
-            echo "::error::.env 缺少 CREDENTIAL_ENCRYPTION_KEY，用户将无法保存自己的模型 Key"
-            echo "  生成：python3 -c \"import base64,secrets; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())\""
-            echo "  写入 .env 后重启 app 与 worker；该值必须长期稳定并做好备份"
-            exit 1
-          fi
-
-          # 平台额度兜底一旦打开，未配置 Key 的访客会消耗站点额度，生产环境明确提示
-          if grep -qE '^ALLOW_PLATFORM_KEY_FALLBACK=(true|1|yes)$' .env; then
-            echo "::warning::ALLOW_PLATFORM_KEY_FALLBACK 已开启：未配置 Key 的访客会消耗平台额度"
-          fi
-
-          echo "本地配置齐全：.env / docker-compose.override.yml / Dockerfile.local"
-          EOS
-
-      - name: 构建并重启
-        env:
-          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
-        run: |
-          ssh -o ProxyCommand="cloudflared access ssh --hostname %h" \
-              -o IdentitiesOnly=yes \
-              -o ConnectTimeout=30 \
-              -o ServerAliveInterval=15 \
-              "${SSH_USER}@${SSH_HOST}" "DEPLOY_SHA=${{ github.sha }} bash -s" <<'EOS'
-          set -euo pipefail
-          export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
-          cd ~/apps/ai-photo-workspace
-
-          # rsync 后刷新索引缓存，避免 mtime 差异让 git status 显示成脏工作区
-          git update-index --refresh >/dev/null 2>&1 || true
-
-          echo "==> 部署版本: ${DEPLOY_SHA:0:8}"
-
-          echo "==> 构建并启动容器"
-          docker compose --profile deploy up -d --build
-
-          echo "==> 数据库迁移"
-          docker compose --profile deploy exec -T app alembic upgrade head
-
-          echo "==> 健康检查"
-          ok=0
-          for i in $(seq 1 30); do
-            if curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/api/health >/dev/null 2>&1; then ok=1; break; fi
-            sleep 2
-          done
-          if [ "$ok" != "1" ]; then
-            echo "!! 健康检查失败，最近日志："
-            docker compose --profile deploy logs --tail=60 gateway web app || true
-            exit 1
-          fi
-
-          echo "==> SSR 页面与工作台深层路由验收"
-          for route in "/" "/auth" "/editor/smoke"; do
-            code="000"
-            for i in $(seq 1 15); do
-              code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:7302${route}" || true)
-              if [ "$code" = "200" ]; then break; fi
-              sleep 2
-            done
-            if [ "$code" != "200" ]; then
-              echo "!! ${route} 返回 $code，网关或 Nitro SSR 验收失败"
-              docker compose --profile deploy logs --tail=60 gateway web || true
-              exit 1
+          missing=()
+          for var in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET MAC_MINI_HOST MAC_MINI_USER MAC_MINI_SSH_KEY; do
+            if [ -z "${!var}" ]; then
+              missing+=("$var")
             fi
           done
-
-          echo "==> 首屏 CSS 资源验收"
-          css_href=$(curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/ \
-            | python3 -c 'import re, sys; html = sys.stdin.read(); m = re.search(r"<link[^>]+rel=\"stylesheet\"[^>]+href=\"([^\"]+)\"|<link[^>]+href=\"([^\"]+)\"[^>]+rel=\"stylesheet\"", html); print((m.group(1) or m.group(2)) if m else "")')
-          if [ -z "$css_href" ]; then
-            echo "!! 首页 SSR HTML 未包含 stylesheet 链接"
-            exit 1
-          fi
-          css_code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:7302${css_href}" || true)
-          if [ "$css_code" != "200" ]; then
-            echo "!! 首屏样式表 ${css_href} 返回 ${css_code}"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required deployment secrets: ${missing[*]}"
+            echo "Please configure them under Settings -> Secrets and variables -> Actions (see docs/deploy-mac-mini.md)."
             exit 1
           fi
 
-          echo "==> 部署完成"
-          curl -fsS --connect-timeout 5 --max-time 10 http://127.0.0.1:7302/api/health; echo
-          EOS
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          version: latest
+
+      - name: Configure SSH deploy key
+        env:
+          MAC_MINI_HOST: ${{ secrets.MAC_MINI_HOST }}
+          MAC_MINI_SSH_KEY: ${{ secrets.MAC_MINI_SSH_KEY }}
+          MAC_MINI_SSH_KNOWN_HOSTS: ${{ secrets.MAC_MINI_SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$MAC_MINI_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null
+          if [ -n "$MAC_MINI_SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$MAC_MINI_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -T 10 -t ed25519 "$MAC_MINI_HOST" >> ~/.ssh/known_hosts
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Pull latest main and deploy on Mac Mini
+        env:
+          MAC_MINI_HOST: ${{ secrets.MAC_MINI_HOST }}
+          MAC_MINI_USER: ${{ secrets.MAC_MINI_USER }}
+          MAC_MINI_DEPLOY_DIR: ${{ secrets.MAC_MINI_DEPLOY_DIR || 'apps/ai-photo-workspace' }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -o ConnectTimeout=15 \
+            -o ServerAliveInterval=15 \
+            "${MAC_MINI_USER}@${MAC_MINI_HOST}" \
+            "export PATH=/usr/local/bin:/opt/homebrew/bin:\$PATH; cd '${MAC_MINI_DEPLOY_DIR}' && git fetch origin main && git checkout main && git pull --ff-only origin main && bash scripts/deploy-mac-mini.sh '${EXPECTED_SHA}'"
