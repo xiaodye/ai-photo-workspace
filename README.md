@@ -202,12 +202,12 @@ docker compose --profile deploy exec app alembic upgrade head
 
 ### 持续部署（CI/CD）
 
-合并到 `main` 后，GitHub Actions 会经 Cloudflare Tunnel 自动部署到家里的一台 Mac Mini：
+合并到 `main` 后，GitHub Actions 会经 Tailscale 私网直连 Mac Mini，执行 `git pull` 并调用 `scripts/deploy-mac-mini.sh` 完成自动部署：
 
 - `.github/workflows/ci.yml`：PR 上跑后端 ruff 检查、前端 lint / build 与 Compose 配置校验
-- `.github/workflows/deploy.yml`：`main` 触发多目标构建、启动四服务容器（`gateway` / `web` / `app` / `worker`）、数据库迁移与健康/SSR 验收
+- `.github/workflows/deploy.yml`：`main` 触发 Tailscale SSH 部署（不重跑 CI），完成多目标构建（`app` / `worker` 共享后端镜像，按 `.env` 中 `BUILD_CN_MIRROR` / `UV_IMAGE` 切换国内直连源）、启动四服务容器（`gateway` / `web` / `app` / `worker`）、数据库迁移与 `/api/health` / 首页健康验收
 
-流水线使用 GitHub 托管 runner，而不是在部署机器上运行 self-hosted runner；合并进 `main` 的代码仍会进入部署流程，需要做好分支保护、代码审核和 Secrets 权限管理。此部署流程依赖仓库维护者的基础设施配置，克隆仓库后不会自动获得部署环境。完整的一次性配置与故障排查见 [部署到 Mac Mini](docs/deploy-mac-mini.md)。
+流水线使用 GitHub 托管 runner，而不是在部署机器上运行 self-hosted runner；合并进 `main` 的代码仍会进入部署流程，需要做好分支保护、代码审核和 Secrets 权限管理。此部署流程依赖仓库维护者的基础设施配置，克隆仓库后不会自动获得部署环境。完整的一次性配置、本地经 Tailscale 手动触发与故障排查见 [部署到 Mac Mini](docs/deploy-mac-mini.md)。
 
 ## 🗂️ 项目结构
 
@@ -253,10 +253,12 @@ client/
 
 deploy/
 └── nginx/default.conf  同源反向代理网关配置（/api、/events、SSR 分流）
+scripts/
+└── deploy-mac-mini.sh  Mac Mini 独立部署脚本（CI 与本地经 Tailscale 手动触发共用）
 .github/workflows/    CI（PR 校验）与 CD（合并 main 自动部署）
 docs/                 部署与运维文档（部署流水线、Mac mini 常驻配置、延迟与内存诊断）
 docker-compose.yml   基础设施 + deploy profile（gateway / web / app / worker）
-Dockerfile           单文件多目标构建：web（Nitro SSR）与 backend（FastAPI / ARQ）
+Dockerfile           单文件多目标构建：web（Nitro SSR）与 backend（FastAPI / ARQ，支持国内源参数）
 ```
 
 ## 许可证

@@ -13,7 +13,8 @@
 - `backend/migrations/`：Alembic 数据库迁移。
 - `backend/tests/`：pytest 测试。
 - `deploy/nginx/default.conf`：生产环境同源 Nginx 反向代理网关配置（对外监听 `7302`）。
-- 根目录 `Dockerfile`、`docker-compose.yml`：单文件多目标容器构建（`web` + `backend`）及基础设施、四服务部署编排。
+- `scripts/deploy-mac-mini.sh`：Mac Mini 独立部署脚本（GitHub Actions 经 Tailscale 调用，也支持本地经 Tailscale SSH 手动触发）。
+- 根目录 `Dockerfile`、`docker-compose.yml`：单文件多目标容器构建（`web` + `backend`，通过 `.env` 的 `BUILD_CN_MIRROR` / `UV_IMAGE` 按需切国内镜像源）及基础设施、四服务部署编排（宿主端口默认绑定 `127.0.0.1`，`app` / `worker` 共享后端镜像）。
 
 ## 本地运行
 
