@@ -79,6 +79,12 @@
 
 ## 🏗️ 技术栈与架构
 
+### 服务架构与网关代理流向
+
+![服务架构与网关代理流向](./docs/images/architecture-routing.svg)
+
+### 技术栈全景
+
 ![技术栈](./docs/images/ai-photo-workspace-stack.svg)
 
 ## 🚀 快速开始
